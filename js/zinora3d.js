@@ -144,7 +144,7 @@ async function hero() {
     { k: 'bbq', ar: 'باربكيو', c: '#B03A48' },
     { k: 'honey', ar: 'العسل والخردل', c: '#E2AE14' },
     { k: 'cheese', ar: 'جبن وفلفل حار', c: '#E06A20' },
-    { k: 'thyme', ar: 'زعتر وزيتون', c: '#3E8A56' }
+    { k: 'thyme', ar: 'زعتر وزيتون', c: '#6E9A78' }
   ];
   const nameOf = k => (window.ZT ? window.ZT('flv.' + k) : k);
   const imgs = await Promise.all(FLV.map(f => loadImg(`img/${f.k}.webp`)));

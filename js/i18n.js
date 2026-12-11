@@ -130,7 +130,7 @@
   // Arabic accent lines shown next to the English text (English page only)
   const ACC = { 'flv.bbq': 'باربكيو', 'flv.honey': 'العسل والخردل', 'flv.cheese': 'جبن وفلفل حار', 'flv.thyme': 'زعتر وزيتون',
     'ft.list': L.ar['ft.list'], 'pt.list': L.ar['pt.list'].map(x => x[0]) };
-  const FLV_COL = { bbq: ['#7A1A2A', '#F4E4E2'], honey: ['#B88A0A', '#FBF0CC'], cheese: ['#D9631F', '#FCE6D6'], thyme: ['#1F5A35', '#E1EEDD'] };
+  const FLV_COL = { bbq: ['#7A1A2A', '#F4E4E2'], honey: ['#B88A0A', '#FBF0CC'], cheese: ['#D9631F', '#FCE6D6'], thyme: ['#2A4A34', '#E1EEDD'] };
   const FT_ICONS = ['nosugar', 'wheat', 'dna', 'halal', 'pop', 'drop', 'sun', 'palette', 'fibre', 'heart', 'protein'];
   const PT_ICONS = ['megaphone', 'sample', 'doc', 'mix', 'chat', 'globe'];
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
