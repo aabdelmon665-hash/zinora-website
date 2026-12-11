@@ -154,6 +154,7 @@
     const mk = document.getElementById('mkl');
     if (mk) mk.innerHTML = t('mk.list').map(x => `<li>${esc(x)}</li>`).join('');
     document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === cur));
+    document.querySelectorAll('[data-cat]').forEach(a => { a.href = `ZINORA-Catalogue-2026-${cur.toUpperCase()}.pdf`; });
   }
   function set(l, save) {
     if (!L[l]) l = 'en';
