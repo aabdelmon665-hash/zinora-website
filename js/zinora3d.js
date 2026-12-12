@@ -198,7 +198,7 @@ async function hero() {
   const setFront = i => {
     if (i === front) return; front = i;
     const f = FLV[i], lang = document.documentElement.lang;
-    cap.innerHTML = `<b>${nameOf(f.k).replace(/&/g, '&amp;')}</b>` + (lang === 'en' ? `<span>${f.ar}</span>` : '');
+    cap.innerHTML = `<b>${nameOf(f.k).replace(/&/g, '&amp;')}</b>`; void lang;
     cap.style.setProperty('--c', f.c);
     cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on');
   };
