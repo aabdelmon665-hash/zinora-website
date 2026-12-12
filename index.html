@@ -66,7 +66,7 @@ html[lang=ar] .trsub{display:none}
 .wrap{max-width:1200px;margin:0 auto}
 .band{padding:clamp(48px,7vw,96px) max(5vw,16px)}
 .kick{font-size:13px;font-weight:700;color:var(--goldt);letter-spacing:.06em}
-.dark{background:radial-gradient(ellipse 80% 70% at 60% 40%,#1E4A33 0%,#123222 55%,#0B2416 100%);color:#fff}
+.dark{background:radial-gradient(ellipse 80% 70% at 60% 40%,#173A29 0%,#10281C 55%,#0A1C13 100%);color:#fff}
 .btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:1.5px solid var(--gold)}
 .btn.solid{background:var(--gold);color:#16261C}.btn.ghost{color:#fff}
 .btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
@@ -141,7 +141,7 @@ html[lang=ar] .tag{letter-spacing:0;font-size:15px}
       <div class="tag"><span data-i="hero.tag">PREMIUM SNACKS &amp; CONFECTIONERY</span></div>
       <h1 data-h="hero.h1">Rice chips, <em>popped</em> not fried.</h1>
       <div class="trsub">PİRİNÇ CİPSİ</div>
-      <p data-i="hero.p">Crunchy triangles made from popped rice in Türkiye. Four bold flavors, a clean label and a bilingual Arabic / English pack, ready for export retail.</p>
+      <p data-i="hero.p">Crunchy triangles made from popped rice in Türkiye. Four bold flavors, a clean label and a multilingual pack, ready for export retail.</p>
       <div style="display:flex;gap:12px;flex-wrap:wrap">
         <a class="btn solid" href="https://wa.me/905523409913" data-i="hero.wa">WhatsApp us</a>
         <a class="btn ghost" href="ZINORA-Catalogue-2026-EN.pdf" data-cat target="_blank" rel="noopener" data-i="hero.cat">Catalogue (PDF)</a>
@@ -167,12 +167,13 @@ html[lang=ar] .tag{letter-spacing:0;font-size:15px}
 </header>
 
 <style>
-.brand{padding:clamp(20px,3vw,40px) max(5vw,16px) clamp(40px,5vw,64px);text-align:center;background:radial-gradient(ellipse 55% 75% at 50% 42%,#21523A 0%,#0E2A1B 62%,#081A10 100%);color:#fff;overflow:hidden;position:relative}
+.brand{padding:clamp(20px,3vw,40px) max(5vw,16px) clamp(40px,5vw,64px);text-align:center;background:#06130C;color:#fff;overflow:hidden;position:relative}
 .logo3d{position:relative;max-width:1000px;margin:0 auto;aspect-ratio:3/1}
-.logo3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.logo3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:18px;transition:transform .2s ease-out;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+@media(max-width:600px){.logo3d{aspect-ratio:2.1/1}}
 .logo3d img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:56%}
 .logo3d.is3d img{display:none}
-.brand .rule{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:4px}
+.brand .rule{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:18px}
 .brand .rule i{width:56px;height:1px;background:var(--gold)}
 @media(max-width:600px){.brand .rule i{display:none}}
 .brand .tl{font:italic 600 clamp(22px,2.6vw,32px)/1.2 'Playfair Display',serif;color:var(--gold2)}
@@ -180,7 +181,7 @@ html[lang=ar] .brand .tl{font:700 clamp(22px,2.6vw,32px)/1.3 'Tajawal',sans-seri
 </style>
 <section class="brand" aria-label="ZINORA">
   <div class="logo3d"><img src="img/wordmark.png" alt="ZINORA"><canvas aria-hidden="true"></canvas></div>
-  <div class="rule"><i></i><div class="tl" data-i="brand.tl">Healthy crunch. Irresistible taste.</div><i></i></div>
+  <div class="rule"><div class="tl" data-i="brand.tl">Healthy crunch. Irresistible taste.</div></div>
 </section>
 
 <style>
@@ -192,6 +193,8 @@ html[lang=ar] .brand .tl{font:700 clamp(22px,2.6vw,32px)/1.3 'Tajawal',sans-seri
 .fc{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .fc .ph{position:relative;padding:22px 18px 10px;background:linear-gradient(180deg,var(--t) 0%,transparent 100%);border-top:6px solid var(--c)}
 .fc img{display:block;width:78%;margin:0 auto;filter:drop-shadow(0 12px 12px rgba(0,0,0,.25));transition:transform .3s}
+.fc .ph img.chip{position:absolute;width:40%;right:2%;bottom:2%;margin:0;transform:rotate(-8deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.fc:hover img.chip{transform:rotate(-2deg) translateY(-4px)}
 .fc:hover img{transform:translateY(-6px)}
 .fc .tx{padding:14px 18px 20px}
 .fc h3{font-size:22px}
@@ -338,7 +341,7 @@ html.no3d .globe3d{display:none}html.no3d .mk .wrap{grid-template-columns:1fr}
 <section class="band dark mk" id="markets">
   <div class="wrap">
     <div>
-      <div class="tag"><i></i><span data-i="mk.tag">GLOBAL REACH</span></div>
+      <div class="tag"><span data-i="mk.tag">GLOBAL REACH</span></div>
       <h2 style="margin-top:14px" data-h="mk.h2">From İstanbul <em>to the world.</em></h2>
       <div class="ar acc" style="font-size:26px;font-weight:800;color:var(--gold2);margin-top:8px;text-align:left">من إسطنبول إلى العالم</div>
       <p data-i="mk.p">Shipped from Türkiye as full or mixed 40 ft containers, with export documents prepared for each market.</p>
@@ -351,23 +354,25 @@ html.no3d .globe3d{display:none}html.no3d .mk .wrap{grid-template-columns:1fr}
 <style>
 .ct .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center}
 .ct h2{font-size:clamp(34px,4.4vw,52px)}
-.ct h2 em{color:var(--gold2)}
-.ct p{color:#E6DCC6;font-size:17px;margin:14px 0 24px}
+.ct{background:light-dark(#F3ECDF,#102A1C)}
+.ct h2 em{color:var(--goldt)}
+.ct .tag{color:var(--goldt)}
+.ct p{color:var(--muted);font-size:17px;margin:14px 0 24px}
 .cards{display:grid;gap:12px}
-.cl{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid rgba(201,164,92,.45);border-radius:16px;padding:16px 18px;color:#fff;text-decoration:none;flex-wrap:wrap}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px 18px;color:var(--ink);text-decoration:none;flex-wrap:wrap}
 .cl:hover{background:rgba(201,164,92,.1)}
-.cl small{display:block;font-size:12px;color:var(--gold2);font-weight:700;letter-spacing:.08em}
+.cl small{display:block;font-size:12px;color:var(--goldt);font-weight:700;letter-spacing:.08em}
 .cl b{font-size:18px;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
-.cl .go{font-size:14px;font-weight:700;color:var(--gold2)}
-.cl.catl{background:rgba(201,164,92,.12)}
+.cl .go{font-size:14px;font-weight:700;color:var(--goldt)}
+.cl.catl{background:var(--g);color:#fff;border-color:var(--g)}.cl.catl small,.cl.catl .go{color:var(--gold2)}
 @media(max-width:800px){.ct .wrap{grid-template-columns:1fr}}
 .wa{position:fixed;inset-inline-end:18px;bottom:18px;z-index:20;width:56px;height:56px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .2s}
 .wa:hover{transform:scale(1.06)}.wa.away{opacity:0;pointer-events:none;transform:scale(.6)}.wa{transition:transform .2s,opacity .2s}.wa svg{width:30px;height:30px;fill:#fff}
 </style>
-<section class="band dark ct" id="contact">
+<section class="band ct" id="contact">
   <div class="wrap">
     <div>
-      <div class="tag"><i></i><span data-i="co.tag">LET'S GROW TOGETHER</span></div>
+      <div class="tag"><span data-i="co.tag">LET'S GROW TOGETHER</span></div>
       <h2 style="margin-top:14px" data-h="co.h2">Become a <em>ZINORA</em> partner.</h2>
       <div class="ar acc" style="font-size:26px;font-weight:800;color:var(--gold2);margin-top:8px;text-align:left">كن شريكاً لزينورا</div>
       <p data-i="co.p">Distributors, agents and retailers worldwide: ask for samples, the catalogue and our price list.</p>
