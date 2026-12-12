@@ -35,7 +35,7 @@
     },
     de: {
       'nav.flavors': 'Sorten', 'nav.features': 'Vorteile', 'nav.logistics': 'Logistik', 'nav.partners': 'Partner', 'nav.markets': 'Märkte', 'nav.contact': 'Kontakt',
-      'hero.tag': 'PREMIUM-SNACKS & SÜSSWAREN',
+      'hero.tag': 'PREMIUM SNACKS & CONFECTIONERY',
       'hero.h1': 'Rice Chips, <em>gepufft</em> statt frittiert.',
       'hero.p': 'Knusprige Dreiecke aus gepufftem Reis, hergestellt in der Türkei. Vier kräftige Sorten, eine klare Zutatenliste und eine zweisprachige Verpackung (Arabisch / Englisch), bereit für den Export.',
       'hero.wa': 'WhatsApp', 'hero.see': 'Sorten ansehen', 'hero.cat': 'Katalog (PDF)', 'hero.hint': 'ZIEHEN ODER BEUTEL ANTIPPEN',
@@ -66,7 +66,7 @@
     },
     tr: {
       'nav.flavors': 'Lezzetler', 'nav.features': 'Özellikler', 'nav.logistics': 'Lojistik', 'nav.partners': 'İş Ortaklığı', 'nav.markets': 'Pazarlar', 'nav.contact': 'İletişim',
-      'hero.tag': 'PREMIUM ATIŞTIRMALIK & ŞEKERLEME',
+      'hero.tag': 'PREMIUM SNACKS & CONFECTIONERY',
       'hero.h1': 'Pirinç cipsi: <em>patlatılmış,</em> kızartılmamış.',
       'hero.p': 'Türkiye\'de patlatılmış pirinçten üretilen çıtır üçgenler. Dört güçlü lezzet, sade içerik ve ihracata hazır Arapça / İngilizce ambalaj.',
       'hero.wa': 'WhatsApp', 'hero.see': 'Lezzetleri gör', 'hero.cat': 'Katalog (PDF)', 'hero.hint': 'SÜRÜKLEYİN VEYA PAKETE DOKUNUN',
@@ -97,7 +97,7 @@
     },
     ar: {
       'nav.flavors': 'النكهات', 'nav.features': 'المميزات', 'nav.logistics': 'الشحن', 'nav.partners': 'الشراكة', 'nav.markets': 'الأسواق', 'nav.contact': 'تواصل معنا',
-      'hero.tag': 'وجبات خفيفة وحلويات فاخرة',
+      'hero.tag': 'PREMIUM SNACKS & CONFECTIONERY',
       'hero.h1': 'رقائق أرز، <em>منفوخة</em> لا مقلية.',
       'hero.p': 'مثلثات مقرمشة من الأرز المنفوخ، مصنوعة في تركيا. أربع نكهات قوية، مكونات واضحة، وعبوة باللغتين العربية والإنجليزية جاهزة للتصدير.',
       'hero.wa': 'راسلنا على واتساب', 'hero.see': 'شاهد النكهات', 'hero.cat': 'الكتالوج (PDF)', 'hero.hint': 'اسحب أو اضغط على أي كيس',
