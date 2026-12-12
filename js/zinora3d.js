@@ -260,90 +260,69 @@ async function hero() {
 // 2. LOGO: extruded ZINORA wordmark
 // =====================================================================
 async function logo() {
-  // Gold-foil ZINORA logo pressed into dark green velvet, with a slow light sweep.
   const box = document.querySelector('.logo3d'); if (!box) return;
   const data = await (await fetch('js/logo-shapes.json')).json();
   const canvas = box.querySelector('canvas');
-  // build a crisp mask from the vector logo: R = sharp, G = soft (for emboss height), B = leaf
-  const CW = SMALL ? 1400 : 2200, CH = Math.round(CW / data.aspect), PAD = Math.round(CW * 0.04);
-  const W = CW + PAD * 2, H = CH + PAD * 2;
-  const draw = (list, blur) => {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H); if (blur) g.filter = `blur(${blur}px)`;
-    const path = new Path2D(), P = q => [PAD + (q[0] + 1) * CW / 2, PAD + CH / 2 - q[1] * CW / 2];
-    for (const sh of list) for (const ring of [sh.o, ...sh.h]) { ring.forEach((q, i) => { const [x, y] = P(q); i ? path.lineTo(x, y) : path.moveTo(x, y); }); path.closePath(); }
-    g.fillStyle = '#fff'; g.fill(path, 'evenodd');
-    return g.getImageData(0, 0, W, H).data;
-  };
-  const all = [...data.letters, ...data.leaf, ...data.swoosh];
-  const sharp = draw(all, 0), soft = draw(all, Math.round(CW / 260)), leaf = draw(data.leaf, 0);
-  const px = new Uint8Array(W * H * 4);
-  for (let i = 0; i < W * H; i++) { px[i * 4] = sharp[i * 4]; px[i * 4 + 1] = soft[i * 4]; px[i * 4 + 2] = leaf[i * 4]; px[i * 4 + 3] = 255; }
-  const tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat); tex.flipY = true; tex.needsUpdate = true;
-  tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = 8;
+  const renderer = makeRenderer(canvas); renderer.toneMappingExposure = 1.1;
+  const scene = new THREE.Scene(); envFor(renderer, scene, 1.0);
+  const camera = new THREE.PerspectiveCamera(26, 2.5, 0.1, 50); camera.position.set(0, 0.05, 5.2);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+  const key = new THREE.DirectionalLight(0xFFF3DC, 2.0); key.position.set(-2, 3, 4); scene.add(key);
+  const sweep = new THREE.PointLight(0xFFE2A8, 14, 6, 1.6); scene.add(sweep);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
-  renderer.setPixelRatio(DPR);
-  const scene = new THREE.Scene(), camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const U = { uMask: { value: tex }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2() }, uTexAsp: { value: W / H }, uIntro: { value: REDUCED ? 1 : 0 }, uTexel: { value: new THREE.Vector2(1 / W, 1 / H) } };
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader: `
-precision highp float;
-varying vec2 vUv; uniform sampler2D uMask; uniform vec2 uRes, uMouse, uTexel; uniform float uTime, uTexAsp, uIntro;
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
-vec3 srgb(vec3 c){ return pow(c, vec3(1.0/2.2)); }
-void main(){
-  vec2 p = (vUv - 0.5) * uRes;
-  float lw = min(uRes.x * 0.66, uRes.y * 0.86 * uTexAsp);
-  vec2 luv = p / vec2(lw, lw / uTexAsp) + 0.5;
-  // velvet background
-  float grain = noise(gl_FragCoord.xy * 0.9) * 0.5 + noise(gl_FragCoord.xy * 0.23) * 0.5;
-  vec2 q = vUv - 0.5; float vig = smoothstep(0.95, 0.15, length(q * vec2(1.0, 1.6)));
-  vec3 bg = mix(vec3(0.004, 0.014, 0.009), vec3(0.016, 0.050, 0.032), vig) * (0.90 + grain * 0.2);
-  vec2 L2 = normalize(vec2(-0.6 + uMouse.x * 0.5, 0.8 + uMouse.y * 0.3));
-  vec3 col = bg;
-  if (luv.x > -0.02 && luv.x < 1.02 && luv.y > -0.05 && luv.y < 1.05) {
-    vec4 t = texture2D(uMask, luv);
-    // pressed-in shadow around the foil (debossed velvet)
-    float sh = texture2D(uMask, luv + vec2(-L2.x, L2.y) * uTexel * 9.0).g;
-    col *= 1.0 - 0.55 * sh * (1.0 - t.r);
-    // emboss normal from the soft height map
-    float hx = texture2D(uMask, luv + vec2(uTexel.x * 2.0, 0.)).g - texture2D(uMask, luv - vec2(uTexel.x * 2.0, 0.)).g;
-    float hy = texture2D(uMask, luv + vec2(0., uTexel.y * 2.0)).g - texture2D(uMask, luv - vec2(0., uTexel.y * 2.0)).g;
-    vec3 n = normalize(vec3(-hx * 5.0, -hy * 5.0, 1.0));
-    float a = uTime * 0.35;
-    vec3 L = normalize(vec3(cos(a) * 0.6 + uMouse.x * 0.6, 0.45 + uMouse.y * 0.5, 0.75));
-    float dif = clamp(dot(n, L), 0.0, 1.0);
-    vec3 H = normalize(L + vec3(0, 0, 1)); float spec = pow(clamp(dot(n, H), 0.0, 1.0), 60.0);
-    // brushed micro texture
-    float brush = noise(vec2(luv.x * 900.0, luv.y * 18.0)) * 0.5 + noise(vec2(luv.x * 2400.0, luv.y * 40.0)) * 0.5;
-    vec3 goldD = vec3(0.14, 0.075, 0.015), goldM = vec3(0.62, 0.40, 0.12), goldL = vec3(1.0, 0.80, 0.42);
-    vec3 leafM = vec3(0.40, 0.46, 0.12);
-    vec3 base = mix(goldM, leafM, t.b * 0.55);
-    vec3 foil = mix(goldD, base, 0.35 + 0.65 * dif) * (0.9 + brush * 0.2);
-    // slow diagonal light sweep across the foil
-    float sweep = fract(uTime * 0.07) * 2.2 - 0.6;
-    float band = exp(-pow((luv.x * 0.9 + luv.y * 0.45 - sweep) * 7.0, 2.0));
-    foil += goldL * (spec * 0.8 + band * 0.45);
-    float edge = smoothstep(0.35, 0.65, t.r);
-    float reveal = smoothstep(0.0, 1.0, uIntro * 1.3 - (1.0 - luv.x) * 0.3);
-    col = mix(col, foil, edge * reveal);
-  }
-  gl_FragColor = vec4(srgb(col), 1.0);
-}` });
-  scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat));
+  const toShapes = list => list.map(s => {
+    const sh = new THREE.Shape(s.o.map(p => new THREE.Vector2(p[0], p[1])));
+    s.h.forEach(h => sh.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1])))));
+    return sh;
+  });
+  const ext = { depth: 0.11, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.009, bevelSegments: 4, curveSegments: 4 };
+  const group = new THREE.Group(); scene.add(group);
+  const add = (list, face, side) => {
+    const g = new THREE.ExtrudeGeometry(toShapes(list), ext); g.translate(0, 0, -0.055); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, [face, side]); group.add(m); return m;
+  };
+  const goldSide = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.28 });
+  add(data.letters, new THREE.MeshPhysicalMaterial({ color: 0xF6F0E2, roughness: 0.3, metalness: 0.05, clearcoat: 0.8, clearcoatRoughness: 0.2 }), goldSide);
+  const leafTex = canvasTex(64, 256, (g, w, h) => { const gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, '#1F7A1F'); gr.addColorStop(0.55, '#4FA82A'); gr.addColorStop(1, '#B5D334'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+  leafTex.repeat.set(1, 1 / 1.1); leafTex.offset.set(0, 0.05);
+  const leafFace = new THREE.MeshPhysicalMaterial({ map: leafTex, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.5 });
+  const leafM = add(data.leaf, leafFace, new THREE.MeshStandardMaterial({ color: 0x2F7A2A, roughness: 0.45 }));
+  // map leaf UVs to a vertical gradient using y extent
+  { const g = leafM.geometry, p = g.attributes.position, uv = g.attributes.uv; g.computeBoundingBox(); const bb = g.boundingBox;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5, (p.getY(i) - bb.min.y) / (bb.max.y - bb.min.y)); uv.needsUpdate = true; }
+  add(data.swoosh, new THREE.MeshStandardMaterial({ color: 0xF0AE36, metalness: 0.75, roughness: 0.22 }), new THREE.MeshStandardMaterial({ color: 0xB97A18, metalness: 0.9, roughness: 0.3 }));
+  const bb = new THREE.Box3().setFromObject(group), ctr = bb.getCenter(new THREE.Vector3());
+  group.children.forEach(m => m.position.sub(ctr));
+
+  // gold dust
+  const N = SMALL ? 120 : 260, pg = new THREE.BufferGeometry(), arr = new Float32Array(N * 3), r = rand(3);
+  for (let i = 0; i < N; i++) { arr[i * 3] = (r() - .5) * 6; arr[i * 3 + 1] = (r() - .5) * 2.4; arr[i * 3 + 2] = (r() - .5) * 2 - 0.6; }
+  pg.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+  const dotTex = canvasTex(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, 'rgba(255,230,170,1)'); gr.addColorStop(1, 'rgba(255,230,170,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); });
+  const dust = new THREE.Points(pg, new THREE.PointsMaterial({ size: 0.035, map: dotTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7 }));
+  scene.add(dust);
+
   const mouse = new THREE.Vector2(), look = new THREE.Vector2();
   box.addEventListener('pointermove', e => { const b = box.getBoundingClientRect(); mouse.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); });
   box.addEventListener('pointerleave', () => mouse.set(0, 0));
-  const resize = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); U.uRes.value.set(w, h); };
+  let intro = REDUCED ? 1 : 0;
+  const resize = () => {
+    sizeTo(renderer, camera, box);
+    const tn = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); // logo spans ~70% of the width, fully in frame
+    camera.position.z = Math.max((2 / 0.6) / (2 * tn * camera.aspect), (0.84 / 0.8) / (2 * tn));
+  };
   resize();
   box.classList.add('is3d');
   runWhenVisible(box, (dt, t) => {
-    U.uIntro.value = Math.min(1, U.uIntro.value + dt * 0.5);
-    look.lerp(mouse, 0.05); U.uMouse.value.copy(look);
-    U.uTime.value = REDUCED ? 2.0 : t;
-    canvas.style.transform = `perspective(1200px) rotateX(${(-look.y * 3).toFixed(2)}deg) rotateY(${(look.x * 4).toFixed(2)}deg)`;
+    intro = Math.min(1, intro + dt * 0.6);
+    const e = ease(intro), m = REDUCED ? 0 : 1;
+    look.lerp(mouse, 0.06);
+    group.rotation.y = (1 - e) * -1.2 + Math.sin(t * 0.45) * 0.22 * m + look.x * 0.35;
+    group.rotation.x = Math.sin(t * 0.33) * 0.05 * m - look.y * 0.2;
+    group.position.y = Math.sin(t * 0.7) * 0.03 * m;
+    group.scale.setScalar(0.85 + 0.15 * e);
+    sweep.position.set(Math.sin(t * 0.6) * 2.6, 0.6, 1.4);
+    dust.rotation.y = t * 0.02 * m; dust.position.y = Math.sin(t * 0.3) * 0.05 * m;
     renderer.render(scene, camera);
   }, resize);
 }
