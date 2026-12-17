@@ -4,6 +4,11 @@
 // Everything is deterministic in the scroll position p (0..1), so scrolling back replays it.
 import * as THREE from './three.module.js';
 import { RoomEnvironment } from './RoomEnvironment.js';
+import { EffectComposer } from './jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from './jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from './jsm/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from './jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from './jsm/postprocessing/OutputPass.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -14,6 +19,8 @@ function rand(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013
 function loadImg(src) { return new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
 
 // ---------------- brand palette ----------------
+let _cartonMat = null; const cartonMatRef = () => _cartonMat || (_cartonMat = new THREE.MeshStandardMaterial({ color: 0xC49A66, roughness: 0.9 }));
+const glow = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), toneMapped: false });
 const C = {
   green: 0x123222, green2: 0x1E5536, green3: 0x2A6A45, gold: 0xC9A45C, cream: 0xF1EBDD,
   white: 0xF2F1EC, steel: 0xA9B0B4, dark: 0x2A2F33, asphalt: 0x3B3E42, concrete: 0xD9D2C3, sand: 0xE6DDC9,
@@ -37,14 +44,14 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   // sky dome: warm cream horizon to soft blue zenith
   const sky = new THREE.Mesh(new THREE.SphereGeometry(1000, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color(0x8DB4D0) }, mid: { value: new THREE.Color(0xCFDCE0) }, hor: { value: HORIZON } },
+    uniforms: { top: { value: new THREE.Color(0x8DB4D0) }, mid: { value: new THREE.Color(0xCFDCE0) }, hor: { value: HORIZON.clone() }, sunDir: { value: new THREE.Vector3(0.5, 0.6, 0.4).normalize() }, sunCol: { value: new THREE.Color(1, 0.85, 0.6) } },
     vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; varying vec3 vP; void main(){ float h = vP.y; vec3 c = h < 0.0 ? hor : mix(mix(hor, mid, smoothstep(0.0, 0.12, h)), top, smoothstep(0.12, 0.6, h)); gl_FragColor = vec4(c, 1.); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 hor; uniform vec3 sunDir; uniform vec3 sunCol; varying vec3 vP; void main(){ vec3 d = normalize(vP); float h = d.y; vec3 c = h < 0.0 ? hor : mix(mix(hor, mid, smoothstep(0.0, 0.12, h)), top, smoothstep(0.12, 0.6, h)); float s = max(dot(d, sunDir), 0.0); c += sunCol * (pow(s, 900.0) * 9.0 + pow(s, 24.0) * 0.35 + pow(s, 4.0) * 0.08); gl_FragColor = vec4(c, 1.); }',
   }));
   scene.add(sky);
 
   // lights
-  scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xB8A888, 1.15));
+  const hemi = new THREE.HemisphereLight(0xFFFFFF, 0xB8A888, 1.15); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xFFF0D8, 2.4);
   sun.castShadow = true;
   const SH = SMALL ? 1024 : 2048; sun.shadow.mapSize.set(SH, SH);
@@ -131,7 +138,36 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
       img.data[i] = (n.x * .5 + .5) * 255; img.data[i + 1] = (n.y * .5 + .5) * 255; img.data[i + 2] = (n.z * .5 + .5) * 255; img.data[i + 3] = 255; }
     g.putImageData(img, 0, 0);
   }, { srgb: false, repeat: [260, 260] });
-  const waterMat = new THREE.MeshStandardMaterial({ color: 0x0C4A78, roughness: 0.22, metalness: 0.15, normalMap: waterN, normalScale: new THREE.Vector2(0.4, 0.4) });
+  waterN.repeat.set(1, 1);
+  const waterMat = new THREE.ShaderMaterial({
+    fog: true,
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uN: { value: waterN }, uTime: { value: 0 }, uDeep: { value: new THREE.Color(0x05304F) }, uMid: { value: new THREE.Color(0x0B5C8C) }, uSky: { value: new THREE.Color(0xBFD6E2) }, uSunDir: { value: new THREE.Vector3(0.5, 0.6, 0.4).normalize() }, uSunCol: { value: new THREE.Color(1, 0.9, 0.75) } }]),
+    vertexShader: `varying vec3 vW;
+      #include <fog_pars_vertex>
+      void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+      #include <fog_vertex>
+      }`,
+    fragmentShader: `uniform sampler2D uN; uniform float uTime; uniform vec3 uDeep; uniform vec3 uMid; uniform vec3 uSky; uniform vec3 uSunDir; uniform vec3 uSunCol; varying vec3 vW;
+      #include <fog_pars_fragment>
+      void main(){
+        vec2 uv = vW.xz;
+        vec3 a = texture2D(uN, uv * 0.045 + uTime * vec2(0.012, 0.007)).xyz * 2.0 - 1.0;
+        vec3 b = texture2D(uN, uv * 0.013 - uTime * vec2(0.004, 0.009)).xyz * 2.0 - 1.0;
+        vec3 c2 = texture2D(uN, uv * 0.11 + uTime * vec2(-0.02, 0.015)).xyz * 2.0 - 1.0;
+        vec3 n = normalize(vec3((a.x + b.x * 1.4 + c2.x * 0.5) * 0.32, 1.0, (a.y + b.y * 1.4 + c2.y * 0.5) * 0.32));
+        vec3 V = normalize(cameraPosition - vW);
+        float fr = 0.02 + 0.98 * pow(1.0 - max(dot(n, V), 0.0), 5.0);
+        vec3 body = mix(uDeep, uMid, clamp(0.35 + n.x * 1.2 + n.z * 0.8, 0.0, 1.0));
+        vec3 col = mix(body, uSky, fr);
+        vec3 H = normalize(uSunDir + V);
+        float sp = pow(max(dot(n, H), 0.0), 420.0) * 7.0 + pow(max(dot(n, H), 0.0), 40.0) * 0.12;
+        col += uSunCol * sp;
+        gl_FragColor = vec4(col, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`,
+  });
   const water = mesh(new THREE.PlaneGeometry(1600, 1600), waterMat, 300, -0.35, -300, scene, false);
   water.rotation.x = -Math.PI / 2; water.castShadow = false;
 
@@ -161,8 +197,10 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     const scr = mesh(new THREE.PlaneGeometry(0.42, 0.28), new THREE.MeshBasicMaterial({ map: tex(160, 108, (g, W, H) => { g.fillStyle = '#0D2418'; g.fillRect(0, 0, W, H); g.fillStyle = '#7CE0A0'; g.font = '700 18px Montserrat, Arial'; g.fillText('RUN', 10, 26); g.fillStyle = '#D9BC7E'; g.font = '700 28px Montserrat, Arial'; g.fillText('120/min', 10, 66); g.fillStyle = '#9BB'; g.font = '600 14px Montserrat, Arial'; g.fillText('60 g ±0.5', 10, 94); }) }), 0.55, 0.88, 0.756, M, false); void scr;
     // window showing the forming tube
     mesh(new THREE.PlaneGeometry(0.5, 0.5), new THREE.MeshPhysicalMaterial({ color: 0x9FB7C0, transmission: 0, transparent: true, opacity: 0.45, roughness: 0.05, metalness: 0.2 }), -0.45, 0.85, 0.756, M, false); }
-  // warning light
-  mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 12), std(0x3FBF6A, { emissive: 0x2FAF5A, emissiveIntensity: 0.9 }), 0.7, 2.37, 0.6, M);
+  // warning light + LED strips (glow through bloom)
+  mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.3, 12), glow(0.4, 3.2, 1.2), 0.7, 2.37, 0.6, M, false);
+  const ledG = glow(0.35, 2.6, 1.1), ledGold = glow(3.0, 2.1, 0.9);
+  mesh(box(1.72, 0.025, 0.02), ledG, 0, 2.18, 0.76, M, false); mesh(box(0.02, 2.0, 0.02), ledGold, 0.86, 1.1, 0.76, M, false); mesh(box(0.02, 2.0, 0.02), ledGold, -0.86, 1.1, 0.76, M, false);
 
   // conveyor from the machine to the case packer
   const BELT_X0 = -7.25, BELT_X1 = -1.35, BELT_Y = 0.92, BELT_W = 0.62;
@@ -187,7 +225,31 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   mesh(box(1.6, 1.75, 1.5), machWhite, 0, 0.875, 0, CP);
   mesh(box(1.62, 0.12, 1.52), std(C.green2), 0, 0.06, 0, CP);
   mesh(box(0.7, 0.4, 0.02), new THREE.MeshPhysicalMaterial({ color: 0x9FB7C0, transparent: true, opacity: 0.5, roughness: 0.05 }), -0.81, 1.05, 0, CP, false).rotation.y = Math.PI / 2;
-  { const pl = mesh(new THREE.PlaneGeometry(1.2, 0.5), std(0xffffff, { map: brandPanel(512, 214, 'CASE PACKER · 10 BAGS'), roughness: 0.4 }), 0, 1.25, 0.755, CP, false); pl.castShadow = false; }
+  { const pl = mesh(new THREE.PlaneGeometry(1.2, 0.5), std(0xffffff, { map: brandPanel(512, 214, 'CASE PACKER · 10 BAGS'), roughness: 0.4 }), 0, 1.25, 0.755, CP, false); pl.castShadow = false;
+    mesh(box(1.62, 0.025, 0.02), ledG, 0, 1.73, 0.76, CP, false); }
+  // light shafts through the open roof + floating dust (atmosphere)
+  const shaftMat = new THREE.MeshBasicMaterial({ map: tex(64, 256, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,236,200,.55)'); gr.addColorStop(1, 'rgba(255,236,200,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); const gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(.5, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0, 0, W, H); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.35, side: THREE.DoubleSide, fog: false });
+  for (const x of [-9.5, -5, -0.5]) { const sh = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 6.5), shaftMat); sh.position.set(x + 1.2, 2.6, 0.4); sh.rotation.set(0, 0.5, 0.35); F.add(sh); }
+  const dust = (() => { const N = SMALL ? 160 : 320, g = new THREE.BufferGeometry(), a = new Float32Array(N * 3), R = rand(15);
+    for (let i = 0; i < N; i++) { a[i * 3] = -12 + R() * 16; a[i * 3 + 1] = R() * 4.5; a[i * 3 + 2] = -4 + R() * 8; }
+    g.setAttribute('position', new THREE.BufferAttribute(a, 3));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ size: 0.035, color: new THREE.Color(1.6, 1.3, 0.8), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); F.add(pts); return pts; })();
+  // palletizing robot arm next to the stage
+  const arm = new THREE.Group(); arm.position.set(2.55, 0, -1.05); F.add(arm);
+  const armW = std(0xF4F4F1, { metalness: 0.3, roughness: 0.3 }), armJ = std(C.green, { metalness: 0.5, roughness: 0.35 });
+  mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.35, 24), armJ, 0, 0.17, 0, arm);
+  const armYaw = new THREE.Group(); armYaw.position.y = 0.35; arm.add(armYaw);
+  mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.5, 20), armW, 0, 0.25, 0, armYaw);
+  mesh(new THREE.TorusGeometry(0.25, 0.02, 8, 32), ledGold, 0, 0.02, 0, armYaw, false).rotation.x = Math.PI / 2;
+  const sh1 = new THREE.Group(); sh1.position.y = 0.55; armYaw.add(sh1);
+  mesh(new THREE.SphereGeometry(0.17, 16, 12), armJ, 0, 0, 0, sh1);
+  mesh(box(0.2, 1.25, 0.22), armW, 0, 0.62, 0, sh1);
+  const el = new THREE.Group(); el.position.y = 1.25; sh1.add(el);
+  mesh(new THREE.SphereGeometry(0.14, 16, 12), armJ, 0, 0, 0, el);
+  mesh(box(0.16, 1.05, 0.18), armW, 0, 0.52, 0, el);
+  const wr = new THREE.Group(); wr.position.y = 1.05; el.add(wr);
+  mesh(box(0.42, 0.06, 0.32), armJ, 0, 0, 0, wr); mesh(box(0.36, 0.26, 0.42), cartonMatRef(), 0, -0.18, 0, wr);
+  mesh(new THREE.TorusGeometry(0.15, 0.015, 8, 24), ledG, 0, 0, 0, el, false).rotation.y = Math.PI / 2;
   // kraft carton texture
   const kraft = (label) => tex(512, 384, (g, w, h) => {
     const R = rand(label ? 3 : 4); g.fillStyle = '#C49A66'; g.fillRect(0, 0, w, h);
@@ -237,6 +299,14 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     for (const f of [0.3, 0.7]) mesh(new THREE.CylinderGeometry(0.012, 0.012, CH * 1.02, 8), std(0xB9B4A4, { metalness: 0.9, roughness: 0.3 }), -0.03, CH / 2, -s * CW / 2 * f, hinge);
     return { hinge, s };
   });
+
+  // scanner gate at the door + sealed outline
+  const gateMat = new THREE.LineBasicMaterial({ color: new THREE.Color(3.2, 2.4, 1.0), transparent: true, opacity: 0, toneMapped: false });
+  const gate = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(CW + 0.25, CH + 0.25)), gateMat); gate.rotation.y = Math.PI / 2; gate.position.set(-CL / 2 - 0.12, CH / 2, 0); cont.add(gate);
+  const scanMat = new THREE.MeshBasicMaterial({ map: tex(64, 64, (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(255,220,150,0)'); gr.addColorStop(.5, 'rgba(255,220,150,.9)'); gr.addColorStop(1, 'rgba(255,220,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, side: THREE.DoubleSide });
+  const scan = new THREE.Mesh(new THREE.PlaneGeometry(0.18, CH + 0.2), scanMat); scan.rotation.y = Math.PI / 2; scene.add(scan);
+  const sealMat = new THREE.LineBasicMaterial({ color: new THREE.Color(3.4, 2.6, 1.1), transparent: true, opacity: 0, toneMapped: false });
+  const seal = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(CL + 0.1, CH + 0.1, CW + 0.1)), sealMat); seal.position.y = CH / 2; cont.add(seal);
 
   // pallets: carton block + wooden base, 24 of them
   const PW = 0.46, PD = 0.56, PH = 0.92;
@@ -297,6 +367,17 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   for (const z of [-1, 1]) { const d = mesh(new THREE.PlaneGeometry(0.9, 0.2), std(0xffffff, { map: brandPanel(256, 56), transparent: true }), 4.2, 1.25, z * 0.615, truck, false); if (z < 0) d.rotation.y = Math.PI; }
   mesh(box(0.06, 0.12, 1.0), std(0xFFF2C8, { emissive: 0xFFE7A8, emissiveIntensity: 0.6 }), 5.21, 0.72, 0, truck, false);
   wheel(4.75, -0.55); wheel(4.75, 0.55); wheel(3.35, -0.55); wheel(3.35, 0.55);
+  { const chrome = std(0xE6E9EB, { metalness: 1, roughness: 0.15 });
+    mesh(box(0.04, 0.42, 0.8), chrome, 5.2, 0.9, 0, truck);
+    for (const z of [-0.42, 0.42]) mesh(box(0.05, 0.12, 0.26), glow(3.2, 3.0, 2.4), 5.22, 0.62, z, truck, false);
+    for (const z of [-0.7, 0.7]) { mesh(box(0.06, 0.32, 0.05), std(0x222), 5.0, 1.75, z, truck); mesh(box(0.2, 0.04, 0.04), std(0x222), 4.95, 1.62, z * 0.93, truck, false); }
+    for (const z of [-0.52, 0.52]) mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 10), chrome, 3.62, 1.55, z, truck);
+    mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.7, 16), chrome, 3.95, 0.55, 0.62, truck).rotation.z = Math.PI / 2;
+    mesh(box(1.2, 0.1, 1.15), std(C.green3), 4.35, 2.15, 0, truck);
+    for (const z of [-0.45, 0.45]) mesh(box(0.08, 0.06, 0.1), glow(3.2, 1.6, 0.2), 4.9, 2.22, z, truck, false);
+    for (const z of [-0.56, 0.56]) mesh(box(0.04, 0.12, 0.16), glow(3.0, 0.25, 0.15), -3.16, 0.48, z, truck, false);
+    for (const z of [-0.6, 0.6]) mesh(box(3.6, 0.18, 0.03), goldMat, -0.5, 0.36, z, truck);
+  }
   const TRUCK0 = new THREE.Vector3(8, 0, ROADZ), TRUCK_PORT = 74.2;
 
   // ======================================================================
@@ -407,6 +488,19 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     mesh(box(BEAM - 0.6, 0.35, 0.05), std(0x16252E, { metalness: 0.6, roughness: 0.1 }), 0, DECK + 3.05, 11.28, ship, false);
     mesh(box(1.2, 1.6, 1.4), std(C.green2), 0, DECK + 4.2, 13.4, ship);
     mesh(box(1.22, 0.3, 1.42), goldMat, 0, DECK + 4.6, 13.4, ship);
+    mesh(box(BEAM - 0.5, 0.22, 0.04), glow(2.6, 1.9, 1.0), 0, DECK + 2.6, 11.28, ship, false);
+    mesh(box(BEAM - 0.5, 0.18, 0.04), glow(2.2, 1.6, 0.9), 0, DECK + 1.6, 11.28, ship, false);
+    mesh(box(0.2, 0.2, 0.2), glow(3.5, 0.2, 0.2), -(BEAM / 2 + 0.4), DECK + 3.5, 12.0, ship, false);
+    mesh(box(0.2, 0.2, 0.2), glow(0.2, 3.5, 0.6), (BEAM / 2 + 0.4), DECK + 3.5, 12.0, ship, false);
+    mesh(new THREE.CylinderGeometry(0.05, 0.07, 3.2, 8), std(0xDDDDDD, { metalness: 0.6 }), 0, DECK + 5.0, 11.6, ship);
+    mesh(new THREE.SphereGeometry(0.12, 10, 8), glow(3.5, 3.4, 3.0), 0, DECK + 6.65, 11.6, ship, false);
+    mesh(box(1.8, 0.06, 0.06), std(0xDDDDDD), 0, DECK + 6.1, 11.6, ship);
+    for (const s of [-1, 1]) { const lb = mesh(new THREE.CapsuleGeometry(0.28, 1.2, 4, 10), std(0xE8722A, { roughness: 0.5 }), s * (BEAM / 2 - 0.1), DECK + 1.3, 13.6, ship); lb.rotation.x = Math.PI / 2; }
+    const rail = std(0xEDEDED, { metalness: 0.5 });
+    for (const s of [-1, 1]) mesh(box(0.03, 0.03, LEN - 6), rail, s * (BEAM / 2 - 0.05), DECK + 0.45, -1, ship, false);
+    mesh(box(BEAM - 0.2, 0.5, 0.25), std(C.green2), 0, DECK + 0.25, -LEN / 2 + 3.2, ship);
+    mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.0, 8), std(0xDDDDDD, { metalness: 0.6 }), 0, DECK + 1.0, -LEN / 2 + 2.2, ship);
+    mesh(new THREE.SphereGeometry(0.1, 10, 8), glow(3.5, 3.4, 3.0), 0, DECK + 2.05, -LEN / 2 + 2.2, ship, false);
     // deck hatch covers
     mesh(box(BEAM - 0.5, 0.1, 25), std(0x2B3A33, { roughness: 0.7 }), 0, DECK + 0.05, -2.5, ship);
   }
@@ -454,13 +548,64 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
       if (wordmark) { const c = document.createElement('canvas'); c.width = wordmark.width; c.height = wordmark.height; const cg = c.getContext('2d'); cg.drawImage(wordmark, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = '#123222'; cg.fillRect(0, 0, c.width, c.height); g.drawImage(c, (W - lw) / 2, 10, lw, lw * c.height / c.width); } });
     for (const s of [-1, 1]) { const n = mesh(new THREE.PlaneGeometry(3.6, 0.68), new THREE.MeshStandardMaterial({ map: nm, transparent: true, roughness: 0.4 }), s * 0.77, 0.15, -0.6, plane, false); n.rotation.y = s * Math.PI / 2; }
     plane.scale.setScalar(1.6);
+    plane.userData.nav = [mesh(new THREE.SphereGeometry(0.12, 8, 6), glow(4, 0.2, 0.2), -7.3, -0.3, 1.9, plane, false), mesh(new THREE.SphereGeometry(0.12, 8, 6), glow(0.2, 4, 0.6), 7.3, -0.3, 1.9, plane, false)];
+    plane.userData.strobe = mesh(new THREE.SphereGeometry(0.14, 8, 6), glow(5, 5, 5), 0, 2.9, 6.1, plane, false);
+    const trailTex = tex(32, 512, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); const gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(.5, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0, 0, W, H); });
+    const trailMat = new THREE.MeshBasicMaterial({ map: trailTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0.9 });
+    for (const s of [-1, 1]) for (const r of [0, Math.PI / 2]) { const tr = new THREE.Mesh(new THREE.PlaneGeometry(0.35, 26), trailMat); tr.rotation.set(-Math.PI / 2, 0, 0); tr.rotateY(r); tr.position.set(s * 2.6, -0.7, 0.4 + 13); plane.add(tr); }
   }
+
+  // ======================================================================
+  // HOLOGRAPHIC ROUTE (glowing path from the factory to the open sea)
+  // ======================================================================
+  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const routePts = [v3(8, 0.2, ROADZ), v3(30, 0.2, ROADZ), v3(60, 0.2, ROADZ), v3(73, 0.2, ROADZ), v3(76.5, 2.4, ROADZ), v3(80, 6.5, 0), v3(84.6, 4.2, -4.5), v3(84.6, 0.9, -24), v3(84.6, 0.9, -90), v3(84.6, 0.9, -190)];
+  const routeCurve = new THREE.CatmullRomCurve3(routePts, false, 'centripetal', 0.3);
+  const routeLen = routeCurve.getLength();
+  const routeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    uniforms: { uHead: { value: 0 }, uTime: { value: 0 }, uLen: { value: routeLen }, uFade: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uHead; uniform float uTime; uniform float uLen; uniform float uFade; varying vec2 vUv;
+      void main(){ float x = vUv.x; if (x > uHead) discard;
+        float d = fract(x * uLen / 1.6 - uTime * 0.9); float dash = smoothstep(0.0, 0.15, d) * smoothstep(0.65, 0.45, d);
+        float head = smoothstep(uHead - 0.012, uHead, x);
+        vec3 c = vec3(3.0, 2.2, 0.9) * (0.35 + 0.65 * dash) + vec3(4.0, 3.6, 2.6) * head * 2.0;
+        gl_FragColor = vec4(c * uFade, (0.55 + 0.45 * dash) * uFade); }` });
+  const route = new THREE.Mesh(new THREE.TubeGeometry(routeCurve, 900, 0.05, 6, false), routeMat); route.frustumCulled = false; scene.add(route);
+  const fracOf = (pt) => { let best = 0, bd = 1e9; for (let i = 0; i <= 400; i++) { const t = i / 400, q = routeCurve.getPointAt(t), d = q.distanceTo(pt); if (d < bd) { bd = d; best = t; } } return best; };
+  const F_ROAD_END = fracOf(v3(73, 0.2, ROADZ)), F_SHIP = fracOf(v3(84.6, 4.2, -4.5));
+
+  // floating holographic tags
+  function holo(l1, l2) {
+    const t = tex(640, 200, (g, W, H) => {
+      g.clearRect(0, 0, W, H);
+      g.fillStyle = 'rgba(10,32,22,.72)'; g.beginPath(); if (g.roundRect) g.roundRect(8, 8, W - 16, H - 16, 18); else g.rect(8, 8, W - 16, H - 16); g.fill();
+      g.strokeStyle = 'rgba(217,188,126,.9)'; g.lineWidth = 3; g.stroke();
+      g.strokeStyle = '#F2D48C'; g.lineWidth = 6; const k = 34;
+      for (const [x, y, sx, sy] of [[12, 12, 1, 1], [W - 12, 12, -1, 1], [12, H - 12, 1, -1], [W - 12, H - 12, -1, -1]]) { g.beginPath(); g.moveTo(x, y + sy * k); g.lineTo(x, y); g.lineTo(x + sx * k, y); g.stroke(); }
+      g.fillStyle = '#7CE0A0'; g.beginPath(); g.arc(46, 70, 9, 0, 7); g.fill();
+      g.fillStyle = '#FFFFFF'; g.font = '700 42px Montserrat, Arial'; g.fillText(l1, 70, 86);
+      g.fillStyle = '#E7C988'; g.font = '600 32px Montserrat, Arial'; g.fillText(l2, 40, 150);
+    });
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, depthTest: false, opacity: 0, toneMapped: false, color: new THREE.Color(1.1, 1.1, 1.1) }));
+    sp.scale.set(3.2, 1.0, 1); sp.renderOrder = 10; scene.add(sp);
+    const ln = new THREE.Line(new THREE.BufferGeometry().setFromPoints([v3(0, 0, 0), v3(0, -1, 0)]), new THREE.LineBasicMaterial({ color: new THREE.Color(3, 2.3, 1), transparent: true, opacity: 0, toneMapped: false }));
+    ln.frustumCulled = false; scene.add(ln); return { sp, ln };
+  }
+  const tags = [
+    { h: holo('LINE 01 · 120 BAGS/MIN', 'SEAL ✓  WEIGHT 60 g ✓'), win: [0.015, 0.15], at: () => v3(-8.2, 2.4, 0.4), up: 1.7, s: 1.0 },
+    { h: holo('PALLET QC ✓', '88 CARTONS · 880 BAGS'), win: [0.19, 0.3], at: () => v3(STAGE.x, 1.0, STAGE.z), up: 1.4, s: 0.9 },
+    { h: holo('ZNRU 260012 7 · SEALED', '21,120 BAGS · 4 FLAVOURS'), win: [0.335, 0.44], at: () => cont.position.clone().add(v3(0, CH, 0)), up: 1.3, s: 1.1 },
+    { h: holo('EXPORT DOCS ✓', 'ROUTE → PORT'), win: [0.47, 0.6], at: () => truck.position.clone().add(v3(1.5, 2.2, 0)), up: 0.9, s: 1.0 },
+    { h: holo('CUSTOMS CLEARED ✓', 'LOADING ON BOARD'), win: [0.66, 0.745], at: () => cont.position.clone().add(v3(0, CH, 0)), up: 2.2, s: 1.5 },
+    { h: holo('MV ZINORA', 'TÜRKİYE → GULF · EUROPE'), win: [0.79, 0.9], at: () => ship.position.clone().add(v3(0, 4, -12)), up: 3, s: 2.0 },
+    { h: holo('AIR SAMPLES', 'ALL 4 FLAVOURS'), win: [0.93, 1.01], at: () => plane.position.clone(), up: 3.2, s: 2.6 },
+  ];
 
   // ======================================================================
   // TIMELINE
   // ======================================================================
   const CH_RANGES = [[0, 0.17], [0.17, 0.35], [0.35, 0.63], [0.63, 0.76], [0.76, 0.91], [0.91, 1.001]];
-  const v3 = (x, y, z) => new THREE.Vector3(x, y, z);
   const tmpP = new THREE.Vector3(), tmpT = new THREE.Vector3();
   const st = { truckX: TRUCK0.x, shipDZ: 0, planeP: 0 };
 
@@ -589,21 +734,63 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     if (pc >= 1) { cont.rotation.z = ship.rotation.z; }
     // aircraft
     const ap = span(0.885, 1.0, p), z0 = SHIP0.z + st.shipDZ;
-    plane.position.set(SHIP0.x + lerp(8, 22, ap), lerp(13, 40, ap * ap), lerp(z0 + 44, z0 - 150, ap));
+    plane.position.set(SHIP0.x + lerp(8, 18, ap), lerp(11, 30, ap * ap), lerp(z0 + 40, z0 - 110, ap));
     plane.rotation.set(0.1 + 0.1 * ap, 0, Math.sin(time * 0.7) * 0.02 * m);
     plane.visible = p > 0.86;
     // cars on the cross road
     cars.forEach(c => { const u = c.userData; const z = ((time * 2.4 * m + u.off + p * 140) % 120) - 60; c.position.set(44 + u.lane, 0, u.dir * z); c.rotation.y = u.dir > 0 ? 0 : Math.PI; });
     // water detail drifts
-    waterN.offset.set(time * 0.004 * m, time * 0.006 * m);
+
+
+    // --- loading effects: scanner, gate, seal outline
+    let near = 0; pallets.forEach(pl => { if (pl.g.visible) { const dx = pl.g.position.x - (cont.position.x - CL / 2); near = Math.max(near, 1 - clamp(Math.abs(dx) / 0.6, 0, 1)); } });
+    gateMat.opacity = (0.25 + 0.75 * near) * ss(0.17, 0.2, p) * (1 - ss(0.3, 0.32, p));
+    scan.position.set(STAGE.x + Math.sin(time * 2.2) * 0.3, 0.12 + (CH + 0.2) / 2, STAGE.z); scanMat.opacity = 0.9 * ss(0.17, 0.2, p) * (1 - ss(0.3, 0.32, p));
+    sealMat.opacity = ss(0.325, 0.345, p) * (1 - ss(0.4, 0.44, p)) + 0.6 * ss(0.655, 0.67, p) * (1 - ss(0.73, 0.76, p));
+    // --- robot arm + dust
+    armYaw.rotation.y = -0.6 + Math.sin(time * 1.1 * m + p * 9) * 0.9;
+    sh1.rotation.z = 0.5 + Math.sin(time * 2.2 * m + p * 18) * 0.18; el.rotation.z = -1.5 + Math.sin(time * 2.2 * m + p * 18 + 1) * 0.25; wr.rotation.z = -(sh1.rotation.z + el.rotation.z) + Math.PI;
+    dust.rotation.y = time * 0.01 * m; dust.position.y = Math.sin(time * 0.3) * 0.08 * m;
+    // --- holographic route
+    let head = 0;
+    if (p > 0.355) head = F_ROAD_END * ease(span(0.355, 0.45, p));
+    if (p > 0.62) head = lerp(F_ROAD_END, F_SHIP, ease(span(0.62, 0.68, p)));
+    if (p > 0.755) head = lerp(F_SHIP, 1, ease(span(0.755, 0.86, p)));
+    routeMat.uniforms.uHead.value = head; routeMat.uniforms.uTime.value = time * m + p * 30;
+    routeMat.uniforms.uFade.value = 1 - ss(0.88, 0.93, p); route.visible = head > 0.001 && p < 0.935;
+    // --- plane strobe
+    plane.userData.strobe.visible = REDUCED || (time * 1.3 % 1) < 0.12;
+    // --- time of day: midday on land, golden hour at sea and in the air
+    const tod = ss(0.6, 0.95, p);
+    const elev = lerp(0.95, 0.2, tod), az = lerp(0.65, 1.15, tod);
+    const sunDir = v3(Math.cos(elev) * Math.sin(az), Math.sin(elev), -Math.cos(elev) * Math.cos(az) * 0.6).normalize();
+    SUN_OFF.copy(sunDir).multiplyScalar(60);
+    sun.color.setRGB(1, lerp(0.94, 0.72, tod), lerp(0.85, 0.48, tod)); sun.intensity = lerp(2.4, 2.1, tod);
+    hemi.intensity = lerp(1.15, 0.85, tod); hemi.color.setRGB(1, lerp(1, 0.86, tod), lerp(1, 0.75, tod));
+    const su = sky.material.uniforms;
+    su.sunDir.value.copy(sunDir); su.sunCol.value.setRGB(1, lerp(0.85, 0.62, tod), lerp(0.6, 0.3, tod));
+    su.top.value.setRGB(lerp(0.55, 0.22, tod), lerp(0.70, 0.32, tod), lerp(0.82, 0.56, tod));
+    su.mid.value.setRGB(lerp(0.81, 0.96, tod), lerp(0.86, 0.60, tod), lerp(0.88, 0.40, tod));
+    su.hor.value.setRGB(lerp(0.925, 1.0, tod), lerp(0.89, 0.8, tod), lerp(0.815, 0.56, tod));
+    scene.fog.color.copy(su.hor.value);
+    waterMat.uniforms.uSunDir.value.copy(sunDir); waterMat.uniforms.uSunCol.value.setRGB(1, lerp(0.9, 0.7, tod), lerp(0.75, 0.42, tod));
+    waterMat.uniforms.uSky.value.setRGB(lerp(0.75, 0.98, tod), lerp(0.84, 0.66, tod), lerp(0.89, 0.46, tod));
+    waterMat.uniforms.uTime.value = time * m + p * 40;
 
     // camera + sun
     cameraAt(p);
+    if (!REDUCED) camPos.add(v3(Math.sin(time * 0.37) * 0.04, Math.sin(time * 0.29 + 1) * 0.03, Math.cos(time * 0.31) * 0.04).multiplyScalar(camPos.distanceTo(camTgt) * 0.08));
     camera.position.copy(camPos); camera.lookAt(camTgt);
     sun.target.position.copy(camTgt); sun.position.copy(camTgt).add(SUN_OFF);
     const reach = clamp(camPos.distanceTo(camTgt) * 0.75, 14, 46);
     const sc = sun.shadow.camera; if (Math.abs(sc.right - reach) > 0.5) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.updateProjectionMatrix(); }
-    scene.fog.near = p > 0.76 ? 120 : 70; scene.fog.far = p > 0.76 ? 520 : 330;
+    scene.fog.near = p > 0.76 ? 140 : 70; scene.fog.far = p > 0.76 ? 700 : 330;
+
+    // --- holographic tags
+    tags.forEach(tg => { const [a, b] = tg.win, o = ss(a, a + 0.015, p) * (1 - ss(b - 0.015, b, p));
+      const base = tg.at(), top = base.clone().add(v3(0, tg.up + Math.sin(time * 1.6) * 0.05 * m, 0));
+      tg.h.sp.position.copy(top).add(v3(0, 0.55 * tg.s, 0)); tg.h.sp.scale.set(3.2 * tg.s, 1.0 * tg.s, 1); tg.h.sp.material.opacity = o; tg.h.sp.visible = o > 0.01;
+      const pa = tg.h.ln.geometry.attributes.position; pa.setXYZ(0, top.x, top.y, top.z); pa.setXYZ(1, base.x, base.y, base.z); pa.needsUpdate = true; tg.h.ln.material.opacity = o * 0.9; tg.h.ln.visible = o > 0.01; });
 
     // --- UI: chapter cards, rail
     const idx = CH_RANGES.findIndex(([a, b]) => p >= a && p < b);
@@ -616,13 +803,23 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     if (ui.hint) ui.hint.style.opacity = (0.75 * (1 - ss(0.01, 0.04, p))).toFixed(3);
   }
 
+  // ---------------- post-processing: bloom for lights and holograms, vignette + grain ----------------
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), SMALL ? 0.45 : 0.55, 0.4, 2.0); composer.addPass(bloom);
+  const finish = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uTime: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tDiffuse; uniform float uTime; varying vec2 vUv; void main(){ vec4 c = texture2D(tDiffuse, vUv); float v = smoothstep(0.92, 0.32, distance(vUv, vec2(0.5))); c.rgb *= mix(0.8, 1.0, v); float n = fract(sin(dot(vUv * 1000.0 + uTime, vec2(12.9898, 78.233))) * 43758.5453); c.rgb += (n - 0.5) * 0.018; gl_FragColor = c; }' });
+  composer.addPass(finish);
+  composer.addPass(new OutputPass());
+
   // ---------------- scroll + loop ----------------
   const progress = () => { const r = wrap.getBoundingClientRect(), s = r.height - stick.clientHeight; return clamp(-r.top / Math.max(1, s), 0, 1); };
   let pS = progress();
   const resize = () => { const w = stick.clientWidth, h = stick.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 64 : 34;
     // on tall screens the chapter card sits at the bottom: lift the subject into the upper part
     if (w / h < 0.8) camera.setViewOffset(w, h * 1.4, 0, h * 0.4, w, h); else camera.clearViewOffset();
-    camera.updateProjectionMatrix(); };
+    camera.updateProjectionMatrix(); composer.setPixelRatio(DPR); composer.setSize(w, h); };
   resize();
   stick.classList.add('is3d');
   runWhenVisible(stick, (dt, t) => {
@@ -630,8 +827,8 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     pS = dt === 0 ? target : lerp(pS, target, 1 - Math.exp(-dt * 7));
     if (Math.abs(pS - target) < 0.0004) pS = target;
     update(pS, t);
-    renderer.render(scene, camera);
+    finish.uniforms.uTime.value = t % 10; composer.render();
   }, resize);
   // allow tests / debugging to jump to a position
-  window.__zinoraJourney = { render(p, t = 0) { update(p, t); renderer.render(scene, camera); } };
+  window.__zinoraJourney = { render(p, t = 0) { update(p, t); composer.render(); } };
 }
