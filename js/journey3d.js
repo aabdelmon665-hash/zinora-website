@@ -857,8 +857,8 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
       const o = i === 0 ? 1 - ss(b - 0.02, b, p) : i === CH_RANGES.length - 1 ? ss(a, a + 0.02, p) : ss(a, a + 0.02, p) * (1 - ss(b - 0.02, b, p));
       const oc = o * (1 - cover); el.style.opacity = oc.toFixed(3); el.style.transform = `translateY(${(1 - oc) * 14}px)`; el.style.visibility = oc > 0.01 ? 'visible' : 'hidden';
     });
-    ui.rail.forEach((el, i) => el.classList.toggle('on', i <= idx));
-    if (ui.hint) ui.hint.style.opacity = (0.75 * (1 - ss(0.01, 0.04, p))).toFixed(3);
+    ui.rail.forEach((el, i) => { const [a, b] = CH_RANGES[i]; el.classList.toggle('on', i <= idx); el.classList.toggle('cur', i === idx); el.style.setProperty('--f', clamp((p - a) / (Math.min(b, 1) - a), 0, 1).toFixed(3)); });
+    if (ui.hint) ui.hint.style.opacity = (0.75 * (1 - ss(0.05, 0.08, p))).toFixed(3);
   }
 
   // ---------------- post-processing: bloom for lights and holograms, vignette + grain ----------------
@@ -871,22 +871,49 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   composer.addPass(finish);
   composer.addPass(new OutputPass());
 
-  // ---------------- scroll + loop ----------------
-  const progress = () => { const r = wrap.getBoundingClientRect(), s = r.height - stick.clientHeight; return clamp(-r.top / Math.max(1, s), 0, 1); };
-  let pS = progress();
+  // ---------------- player: plays by itself, chapters and the bar let visitors jump or scrub ----------------
+  const JUMP = [0, 0.172, 0.352, 0.642, 0.807, 0.947]; // chapter starts, just after the wipes
+  const DUR = SMALL ? 44 : 48;               // seconds for the whole journey
+  let pS = 0, playing = !REDUCED, hold = 0, dragging = false;
+  const label = () => (window.ZT ? window.ZT(playing ? 'jy.pause' : 'jy.play') : (playing ? 'Pause' : 'Play'));
+  const syncBtn = () => { if (!ui.play) return; ui.play.dataset.state = playing ? 'playing' : 'paused'; ui.play.setAttribute('aria-label', label()); ui.play.title = label(); };
+  syncBtn(); document.addEventListener('zlang', syncBtn);
+  if (ui.play) ui.play.addEventListener('click', () => { if (pS >= 1) pS = 0; playing = !playing; hold = 0; syncBtn(); });
+  ui.rail.forEach((li, i) => { const b = li.querySelector('button'); if (b) b.addEventListener('click', () => { pS = JUMP[i]; hold = 0; if (REDUCED) render1(); }); });
+  // drag along the chapter bar to scrub
+  if (ui.railEl) {
+    const at = e => { const r = ui.railEl.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl'; let x = (e.clientX - r.left) / r.width; if (rtl) x = 1 - x; return clamp(x, 0, 1); };
+    let downX = 0;
+    ui.railEl.addEventListener('pointerdown', e => { downX = e.clientX; dragging = false; ui.railEl.setPointerCapture(e.pointerId); });
+    ui.railEl.addEventListener('pointermove', e => { if (!ui.railEl.hasPointerCapture(e.pointerId)) return; if (Math.abs(e.clientX - downX) > 6) { dragging = true; pS = at(e); if (REDUCED) render1(); } });
+    ui.railEl.addEventListener('pointerup', e => { ui.railEl.releasePointerCapture(e.pointerId);
+      if (!dragging) { const i = Math.min(5, Math.floor(at(e) * 6)); pS = JUMP[i]; hold = 0; if (REDUCED) render1(); }
+      setTimeout(() => { dragging = false; }, 0); });
+    ui.railEl.addEventListener('click', e => { if (e.detail > 0) { e.preventDefault(); e.stopPropagation(); } }, true); // pointer clicks handled above; keyboard clicks (detail 0) reach the buttons
+  }
+  // adaptive quality: lower resolution, then bloom, if frames get slow
+  let q = DPR, slowT = 0;
+  const setQ = v => { q = v; renderer.setPixelRatio(q); composer.setPixelRatio(q); composer.setSize(stick.clientWidth, stick.clientHeight); };
   const resize = () => { const w = stick.clientWidth, h = stick.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 0.8 ? 64 : 34;
     // on tall screens the chapter card sits at the bottom: lift the subject into the upper part
     if (w / h < 0.8) camera.setViewOffset(w, h * 1.4, 0, h * 0.4, w, h); else camera.clearViewOffset();
-    camera.updateProjectionMatrix(); composer.setPixelRatio(DPR); composer.setSize(w, h); };
+    camera.updateProjectionMatrix(); composer.setPixelRatio(q); composer.setSize(w, h); };
   resize();
   stick.classList.add('is3d');
+  let tNow = 0;
+  const render1 = () => { update(pS, tNow); composer.render(); };
+  let lastWall = performance.now();
   runWhenVisible(stick, (dt, t) => {
-    const target = progress();
-    pS = dt === 0 ? target : lerp(pS, target, 1 - Math.exp(-dt * 7));
-    if (Math.abs(pS - target) < 0.0004) pS = target;
+    tNow = t;
+    const wall = performance.now(), real = (wall - lastWall) / 1000; lastWall = wall;
+    if (dt > 0) {
+      if (playing && !dragging) { if (pS >= 1) { hold += dt; if (hold > 3) { pS = 0; hold = 0; } } else pS = Math.min(1, pS + dt / DUR); }
+      if (real > 0 && real < 0.5) { slowT = real > 1 / 38 ? slowT + real : Math.max(0, slowT - real * 0.5);
+        if (slowT > 1.5) { slowT = 0; if (q > 0.8) setQ(Math.max(0.75, q * 0.8)); else if (bloom.enabled) bloom.enabled = false; } }
+    }
     update(pS, t);
     finish.uniforms.uTime.value = t % 10; composer.render();
   }, resize);
   // allow tests / debugging to jump to a position
-  window.__zinoraJourney = { render(p, t = 0) { update(p, t); composer.render(); } };
+  window.__zinoraJourney = { render(p, t = 0) { playing = false; syncBtn(); pS = p; tNow = t; update(p, t); composer.render(); }, state: () => ({ p: pS, playing, q, bloom: bloom.enabled }) };
 }

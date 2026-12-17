@@ -304,9 +304,9 @@ tr:last-child td{border-bottom:0}
 </section>
 
 <style>
-.jscroll{display:none;height:820vh;margin:0 0 20px}
+.jscroll{display:none;margin:0 0 20px}
 html.has3d .jscroll{display:block} html.has3d .jlist{display:none}
-.jstick{position:sticky;top:64px;height:calc(100vh - 64px);height:calc(100svh - 64px);min-height:460px;overflow:hidden;background:#ECE3D0}
+.jstick{position:relative;height:min(86vh,820px);height:min(86svh,820px);min-height:480px;overflow:hidden;background:#ECE3D0;border-radius:0}
 .jstick canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .jcards{position:absolute;inset-inline-start:max(4vw,16px);top:max(4vh,20px);width:min(400px,calc(100% - 32px));height:0}
 .jc{position:absolute;top:0;inset-inline-start:0;width:100%;box-sizing:border-box;background:rgba(255,253,248,.9);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(201,164,92,.5);border-radius:20px;padding:20px 22px;box-shadow:0 18px 50px rgba(18,50,34,.18);opacity:0;visibility:hidden;color:#16261C}
@@ -318,11 +318,22 @@ html.has3d .jscroll{display:block} html.has3d .jlist{display:none}
 .jhud{position:absolute;inset-inline-end:max(4vw,16px);top:max(4vh,20px);background:#123222;color:#fff;border:1px solid rgba(201,164,92,.6);border-radius:16px;padding:12px 18px;opacity:0;text-align:end;pointer-events:none}
 .jhud b{display:block;font:700 clamp(24px,3vw,36px)/1.05 'Playfair Display',serif;font-variant-numeric:tabular-nums}
 .jhud span{font-size:11px;font-weight:700;letter-spacing:.08em;color:#D9BC7E}
-.jrail{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:18px;margin:0 auto;max-width:980px;padding:10px 14px 8px;list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:rgba(255,253,248,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(201,164,92,.4);border-radius:14px;box-sizing:border-box}
-.jrail li{font-size:11.5px;font-weight:600;color:rgba(18,50,34,.5);padding-top:8px;border-top:3px solid rgba(18,50,34,.14);transition:color .3s,border-color .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jctl{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:18px;margin:0 auto;max-width:1020px;display:flex;align-items:stretch;gap:10px;z-index:6}
+.jplay{flex:none;width:46px;border:1px solid rgba(201,164,92,.5);border-radius:14px;background:#123222;cursor:pointer;display:grid;place-items:center;padding:0}
+.jplay i{display:block;width:12px;height:14px;border-left:4px solid #F1EBDD;border-right:4px solid #F1EBDD;box-sizing:border-box}
+.jplay[data-state=paused] i{width:0;height:0;border-left:13px solid #D9BC7E;border-right:0;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-inline-start:4px}
+html[dir=rtl] .jplay[data-state=paused] i{transform:scaleX(-1)}
+.jrail{flex:1;margin:0;padding:8px 12px 6px;list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;background:rgba(255,253,248,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(201,164,92,.4);border-radius:14px;box-sizing:border-box;touch-action:none;cursor:pointer}
+.jrail li{position:relative;min-width:0}
+.jrail li:before,.jrail li:after{content:"";position:absolute;left:0;right:0;top:0;height:3px;border-radius:2px}
+.jrail li:before{background:rgba(18,50,34,.14)}
+.jrail li:after{background:#C9A45C;transform-origin:left;transform:scaleX(var(--f,0))}
+html[dir=rtl] .jrail li:after{transform-origin:right}
+.jrail button{all:unset;display:block;width:100%;box-sizing:border-box;padding:9px 0 2px;font-size:11.5px;font-weight:600;color:rgba(18,50,34,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:start}
+.jrail button:focus-visible{outline:2px solid #C9A45C;outline-offset:2px;border-radius:4px}
 .jrail li span{color:#8C6A2C;font-weight:700} .jrail li b{font-weight:700}
-.jrail li.on{color:#123222;border-color:#C9A45C}
-.jhint{position:absolute;left:0;right:0;bottom:92px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.1em;color:#123222;opacity:.75;text-transform:uppercase;pointer-events:none;transition:opacity .4s}
+.jrail li.on button{color:#123222} .jrail li.cur button{color:#123222}
+.jhint{position:absolute;left:0;right:0;bottom:84px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.1em;color:#123222;opacity:.75;text-transform:uppercase;pointer-events:none;transition:opacity .4s}
 .jwipe{position:absolute;top:-4%;bottom:-4%;left:-22%;right:-22%;z-index:5;visibility:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(100deg,#0B2416 0%,#123222 45%,#1A4530 100%);border-left:4px solid #C9A45C;border-right:4px solid #C9A45C;will-change:transform;pointer-events:none}
 .jwipe:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(201,164,92,.07) 0 1px,transparent 1px 64px)}
 .jwt{position:relative;z-index:1;text-align:center;padding:0 24%;will-change:transform,opacity}
@@ -330,16 +341,14 @@ html.has3d .jscroll{display:block} html.has3d .jlist{display:none}
 .jwt b{display:block;font:700 clamp(38px,7vw,104px)/1.02 'Playfair Display',serif;color:#F1EBDD;letter-spacing:-.01em}
 .jwt b em{color:#D9BC7E}
 html[lang=ar] .jwt b{font-family:'Tajawal',sans-serif}
-.jrail{z-index:6}
 .jlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .jlist>div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
 .jlist h3{font-size:22px;margin:6px 0 8px} .jlist p{margin:0;color:var(--muted);font-size:15px}
 @media(max-width:900px){.jlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
- .jscroll{height:700vh}
  .jcards{top:auto;bottom:84px;left:12px;right:12px;width:auto;inset-inline-start:12px}
  .jc{top:auto;bottom:0;padding:16px 18px;border-radius:16px} .jc h3{font-size:22px} .jc p{font-size:14px}
- .jhud{top:14px;padding:8px 14px} .jrail{bottom:12px;padding:8px 10px 6px;gap:5px} .jrail li b{display:none} .jrail li{text-align:center}
+ .jhud{top:14px;padding:8px 14px} .jctl{bottom:12px;left:10px;right:10px;gap:6px} .jplay{width:40px} .jrail{padding:6px 8px 4px;gap:5px} .jrail li b{display:none} .jrail button{text-align:center}
  .jhint{display:none} .jlist{grid-template-columns:1fr}
 }
 </style>
@@ -350,8 +359,8 @@ html[lang=ar] .jwt b{font-family:'Tajawal',sans-serif}
       <canvas aria-hidden="true"></canvas>
       <div class="jcards"><article class="jc"><span class="jn">01 · <span data-i="jy.c1">Production</span></span><h3 data-i="jy.t1">Packed fresh in Türkiye</h3><p data-i="jy.p1">Every 60 g bag is filled and sealed on an automatic line, then packed ten to a carton.</p><em class="jm" data-i="jy.m1">60 g · 10 bags per carton</em></article><article class="jc"><span class="jn">02 · <span data-i="jy.c2">Loading</span></span><h3 data-i="jy.t2">One container, 21,120 bags</h3><p data-i="jy.p2">88 cartons on each pallet, 24 pallets in one 40 ft container — all four flavours can be mixed.</p><em class="jm" data-i="jy.m2">24 pallets · 2,112 cartons</em></article><article class="jc"><span class="jn">03 · <span data-i="jy.c3">On the road</span></span><h3 data-i="jy.t3">Sealed and on its way</h3><p data-i="jy.p3">The container is sealed at the factory and trucked to the port with its export documents.</p><em class="jm" data-i="jy.m3">Export documents ready</em></article><article class="jc"><span class="jn">04 · <span data-i="jy.c4">At the port</span></span><h3 data-i="jy.t4">Loaded on board</h3><p data-i="jy.p4">At the Turkish port chosen for each shipment, the container is cleared and lifted on board.</p><em class="jm" data-i="jy.m4">Customs cleared in Türkiye</em></article><article class="jc"><span class="jn">05 · <span data-i="jy.c5">Across the sea</span></span><h3 data-i="jy.t5">To your market</h3><p data-i="jy.p5">Shipped to the Gulf, Europe and beyond, as full or mixed containers.</p><em class="jm" data-i="jy.m5">Gulf · Europe · Worldwide</em></article><article class="jc"><span class="jn">06 · <span data-i="jy.c6">By air</span></span><h3 data-i="jy.t6">Samples by air</h3><p data-i="jy.p6">Want to taste first? We send samples of all four flavours by air.</p><em class="jm" data-i="jy.m6">From Türkiye to the world.</em><a class="btn jbtn" href="#contact" data-i="jy.cta">Ask for samples →</a></article></div>
       <div class="jhud" aria-hidden="true"><b data-n="jb">0</b><span data-i="jy.bags">BAGS LOADED</span></div>
-      <div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 03</span><b data-h="jy.w1">Sealed. Checked. <em>On the road.</em></b></div></div><div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 04</span><b data-h="jy.w2">Next stop: <em>the port.</em></b></div></div><div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 05</span><b data-h="jy.w3">Across <em>the sea.</em></b></div></div><div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 06</span><b data-h="jy.w4">Samples <em>take off.</em></b></div></div><div class="jhint" data-i="jy.hint">Scroll to follow one container</div>
-      <ol class="jrail" aria-hidden="true"><li><span>01</span> <b data-i="jy.c1">Production</b></li><li><span>02</span> <b data-i="jy.c2">Loading</b></li><li><span>03</span> <b data-i="jy.c3">On the road</b></li><li><span>04</span> <b data-i="jy.c4">At the port</b></li><li><span>05</span> <b data-i="jy.c5">Across the sea</b></li><li><span>06</span> <b data-i="jy.c6">By air</b></li></ol>
+      <div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 03</span><b data-h="jy.w1">Sealed. Checked. <em>On the road.</em></b></div></div><div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 04</span><b data-h="jy.w2">Next stop: <em>the port.</em></b></div></div><div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 05</span><b data-h="jy.w3">Across <em>the sea.</em></b></div></div><div class="jwipe" aria-hidden="true"><div class="jwt"><span class="jwk">ZINORA · 06</span><b data-h="jy.w4">Samples <em>take off.</em></b></div></div><div class="jhint" data-i="jy.hint">Tap a chapter to jump</div>
+      <div class="jctl"><button type="button" class="jplay" data-state="playing" aria-label="Pause"><i></i></button><ol class="jrail"><li><button type="button"><span>01</span> <b data-i="jy.c1">Production</b></button></li><li><button type="button"><span>02</span> <b data-i="jy.c2">Loading</b></button></li><li><button type="button"><span>03</span> <b data-i="jy.c3">On the road</b></button></li><li><button type="button"><span>04</span> <b data-i="jy.c4">At the port</b></button></li><li><button type="button"><span>05</span> <b data-i="jy.c5">Across the sea</b></button></li><li><button type="button"><span>06</span> <b data-i="jy.c6">By air</b></button></li></ol></div>
     </div>
   </div>
   <div class="wrap"><div class="jlist"><div><span class="jn">01 · <span data-i="jy.c1">Production</span></span><h3 data-i="jy.t1">Packed fresh in Türkiye</h3><p data-i="jy.p1">Every 60 g bag is filled and sealed on an automatic line, then packed ten to a carton.</p></div><div><span class="jn">02 · <span data-i="jy.c2">Loading</span></span><h3 data-i="jy.t2">One container, 21,120 bags</h3><p data-i="jy.p2">88 cartons on each pallet, 24 pallets in one 40 ft container — all four flavours can be mixed.</p></div><div><span class="jn">03 · <span data-i="jy.c3">On the road</span></span><h3 data-i="jy.t3">Sealed and on its way</h3><p data-i="jy.p3">The container is sealed at the factory and trucked to the port with its export documents.</p></div><div><span class="jn">04 · <span data-i="jy.c4">At the port</span></span><h3 data-i="jy.t4">Loaded on board</h3><p data-i="jy.p4">At the Turkish port chosen for each shipment, the container is cleared and lifted on board.</p></div><div><span class="jn">05 · <span data-i="jy.c5">Across the sea</span></span><h3 data-i="jy.t5">To your market</h3><p data-i="jy.p5">Shipped to the Gulf, Europe and beyond, as full or mixed containers.</p></div><div><span class="jn">06 · <span data-i="jy.c6">By air</span></span><h3 data-i="jy.t6">Samples by air</h3><p data-i="jy.p6">Want to taste first? We send samples of all four flavours by air.</p></div></div></div>
