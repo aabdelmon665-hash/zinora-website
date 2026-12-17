@@ -436,7 +436,7 @@ lazy('.logo3d', logo);
 lazy('.cscroll', container);
 lazy('.jscroll', async () => {
   const wrap = document.querySelector('.jscroll'), stick = wrap.querySelector('.jstick'), canvas = stick.querySelector('canvas');
-  const ui = { cards: [...stick.querySelectorAll('.jc')], rail: [...stick.querySelectorAll('.jrail li')], bags: stick.querySelector('[data-n=jb]'), hud: stick.querySelector('.jhud'), hint: stick.querySelector('.jhint') };
+  const ui = { cards: [...stick.querySelectorAll('.jc')], rail: [...stick.querySelectorAll('.jrail li')], bags: stick.querySelector('[data-n=jb]'), hud: stick.querySelector('.jhud'), hint: stick.querySelector('.jhint'), wipes: [...stick.querySelectorAll('.jwipe')] };
   const { journeyScene } = await import('./journey3d.js');
   await journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DPR, runWhenVisible });
 });
