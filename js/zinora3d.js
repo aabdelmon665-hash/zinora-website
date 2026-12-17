@@ -434,4 +434,10 @@ hero().catch(e => console.warn('hero3d', e));
 const lazy = (sel, fn) => { const el = document.querySelector(sel); if (!el) return; const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); fn().catch(e => console.warn(sel, e)); } }, { rootMargin: '600px' }); io.observe(el); };
 lazy('.logo3d', logo);
 lazy('.cscroll', container);
+lazy('.jscroll', async () => {
+  const wrap = document.querySelector('.jscroll'), stick = wrap.querySelector('.jstick'), canvas = stick.querySelector('canvas');
+  const ui = { cards: [...stick.querySelectorAll('.jc')], rail: [...stick.querySelectorAll('.jrail li')], bags: stick.querySelector('[data-n=jb]'), hud: stick.querySelector('.jhud'), hint: stick.querySelector('.jhint') };
+  const { journeyScene } = await import('./journey3d.js');
+  await journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DPR, runWhenVisible });
+});
 lazy('.globe3d', globe);
