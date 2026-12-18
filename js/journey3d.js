@@ -858,7 +858,7 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
       const oc = o * (1 - cover); el.style.opacity = oc.toFixed(3); el.style.transform = `translateY(${(1 - oc) * 14}px)`; el.style.visibility = oc > 0.01 ? 'visible' : 'hidden';
     });
     ui.rail.forEach((el, i) => { const [a, b] = CH_RANGES[i]; el.classList.toggle('on', i <= idx); el.classList.toggle('cur', i === idx); el.style.setProperty('--f', clamp((p - a) / (Math.min(b, 1) - a), 0, 1).toFixed(3)); });
-    if (ui.hint) ui.hint.style.opacity = (0.75 * (1 - ss(0.05, 0.08, p))).toFixed(3);
+    if (ui.hint) ui.hint.style.opacity = (0.75 * (1 - ss(0.1, 0.16, p))).toFixed(3);
   }
 
   // ---------------- post-processing: bloom for lights and holograms, vignette + grain ----------------
@@ -873,8 +873,27 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
 
   // ---------------- player: plays by itself, chapters and the bar let visitors jump or scrub ----------------
   const JUMP = [0, 0.172, 0.352, 0.642, 0.807, 0.947]; // chapter starts, just after the wipes
-  const DUR = SMALL ? 44 : 48;               // seconds for the whole journey
+  const DUR = SMALL ? 30 : 32;               // seconds for the whole journey at normal speed
   let pS = 0, playing = !REDUCED, hold = 0, dragging = false;
+  // visitor speed controls: wheel scrubs, scrolling and holding speed up, a tap skips to the next chapter
+  let tgt = null, boost = 0, held = false, downT = 0, holdTimer = 0;
+  const goTo = v => { tgt = clamp(v, 0, 1); hold = 0; };
+  const inView = () => { const r = stick.getBoundingClientRect(), vh = window.innerHeight; return r.top > -vh * 0.2 && r.bottom < vh * 1.2; };
+  stick.addEventListener('wheel', e => {
+    if (dragging || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !inView()) return;
+    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 800 : e.deltaY, base = tgt === null ? pS : tgt;
+    if ((dy > 0 && base >= 0.999) || (dy < 0 && base <= 0.001)) return;   // at either end the page scrolls on
+    e.preventDefault(); goTo(base + dy * 0.0005);
+  }, { passive: false });
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', () => { const y = window.scrollY, d = Math.abs(y - lastY); lastY = y; if (d && inView()) boost = Math.min(6, boost + d * 0.03); }, { passive: true });
+  const skip = e => !!e.target.closest('.jctl, a, button, input');
+  stick.addEventListener('pointerdown', e => { if (skip(e) || e.button > 0) return; downT = performance.now(); clearTimeout(holdTimer); holdTimer = setTimeout(() => { held = true; stick.classList.add('fast'); }, 220); });
+  const up = () => { clearTimeout(holdTimer); if (held) { held = false; stick.classList.remove('fast'); downT = -1; } };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => stick.addEventListener(n, up));
+  stick.addEventListener('click', e => { if (skip(e)) return; if (downT < 0) { downT = 0; return; }
+    const base = tgt === null ? pS : tgt, nx = JUMP.find(j => j > base + 0.01); goTo(nx === undefined ? (base >= 0.999 ? 0 : 1) : nx); });
+  stick.style.cursor = 'pointer';
   const label = () => (window.ZT ? window.ZT(playing ? 'jy.pause' : 'jy.play') : (playing ? 'Pause' : 'Play'));
   const syncBtn = () => { if (!ui.play) return; ui.play.dataset.state = playing ? 'playing' : 'paused'; ui.play.setAttribute('aria-label', label()); ui.play.title = label(); };
   syncBtn(); document.addEventListener('zlang', syncBtn);
@@ -907,7 +926,10 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     tNow = t;
     const wall = performance.now(), real = (wall - lastWall) / 1000; lastWall = wall;
     if (dt > 0) {
-      if (playing && !dragging) { if (pS >= 1) { hold += dt; if (hold > 3) { pS = 0; hold = 0; } } else pS = Math.min(1, pS + dt / DUR); }
+      if (tgt !== null && !dragging) { const d = tgt - pS, step = Math.max(0.25 * dt, Math.abs(d) * Math.min(1, dt * 7));
+        if (Math.abs(d) <= step) { pS = tgt; tgt = null; } else pS += Math.sign(d) * step; }
+      else if (playing && !dragging) { if (pS >= 1) { hold += dt; if (hold > 3) { pS = 0; hold = 0; } } else pS = Math.min(1, pS + dt * (1 + boost + (held ? 4 : 0)) / DUR); }
+      boost *= Math.exp(-dt * 2.5);
       if (real > 0 && real < 0.5) { slowT = real > 1 / 38 ? slowT + real : Math.max(0, slowT - real * 0.5);
         if (slowT > 1.5) { slowT = 0; if (q > 0.8) setQ(Math.max(0.75, q * 0.8)); else if (bloom.enabled) bloom.enabled = false; } }
     }
@@ -915,5 +937,5 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     finish.uniforms.uTime.value = t % 10; composer.render();
   }, resize);
   // allow tests / debugging to jump to a position
-  window.__zinoraJourney = { render(p, t = 0) { playing = false; syncBtn(); pS = p; tNow = t; update(p, t); composer.render(); }, state: () => ({ p: pS, playing, q, bloom: bloom.enabled }) };
+  window.__zinoraJourney = { render(p, t = 0) { playing = false; syncBtn(); pS = p; tgt = null; tNow = t; update(p, t); composer.render(); }, state: () => ({ p: pS, playing, q, bloom: bloom.enabled }) };
 }
