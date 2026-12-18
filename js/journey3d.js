@@ -9,6 +9,7 @@ import { RenderPass } from './jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from './jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from './jsm/postprocessing/OutputPass.js';
+import { GLTFLoader } from './jsm/loaders/GLTFLoader.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -311,6 +312,8 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     return { hinge, s };
   });
 
+  const contProc = cont.children.slice();   // hidden once the realistic model has loaded and the doors are shut
+  let contModel = null;
   // scanner gate at the door + sealed outline
   const gateMat = new THREE.LineBasicMaterial({ color: new THREE.Color(3.2, 2.4, 1.0), transparent: true, opacity: 0, toneMapped: false });
   const gate = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.PlaneGeometry(CW + 0.25, CH + 0.25)), gateMat); gate.rotation.y = Math.PI / 2; gate.position.set(-CL / 2 - 0.12, CH / 2, 0); cont.add(gate);
@@ -474,7 +477,8 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   // ======================================================================
   const ship = new THREE.Group(); scene.add(ship);
   const SHIP0 = new THREE.Vector3(84.6, 0, -7);
-  const BEAM = 5.6, LEN = 32, DECK = 1.05;   // ship length along z, bow at -z
+  const BEAM = 5.6, LEN = 32, DECK = 1.82;   // ship length along z, bow at -z
+  const shipProc0 = ship.children.length;
   {
     const hw = BEAM / 2, sh = new THREE.Shape();
     // outline in (x, -z): stern at y = -LEN/2 (z = +), bow tip at y = +LEN/2 (z = -)
@@ -491,7 +495,7 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     mesh(g3, goldMat, 0, 0, 0, ship, false);
     // name on both sides
     const nameTex = tex(1024, 160, (g, W, H) => { g.clearRect(0, 0, W, H); const lw = W * 0.6; drawWordmark(g, (W - lw) / 2, H * 0.12, lw); });
-    for (const s of [-1, 1]) { const n = mesh(new THREE.PlaneGeometry(9, 1.4), new THREE.MeshStandardMaterial({ map: nameTex, transparent: true, roughness: 0.5 }), s * (BEAM / 2 + 0.01), 0.05, -2, ship, false); n.rotation.y = s * Math.PI / 2; }
+    for (const s of [-1, 1]) { const n = mesh(new THREE.PlaneGeometry(9, 1.4), new THREE.MeshStandardMaterial({ map: nameTex, transparent: true, roughness: 0.5 }), s * (BEAM / 2 + 0.01), 0.05, -2, ship, false); n.rotation.y = s * Math.PI / 2; n.userData.shipName = s; }
     // bridge, funnel
     const bw = std(0xF2F1EC, { roughness: 0.5 });
     mesh(box(BEAM - 0.4, 3.4, 2.6), bw, 0, DECK + 1.7, 12.6, ship);
@@ -515,14 +519,15 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     // deck hatch covers
     mesh(box(BEAM - 0.5, 0.1, 25), std(0x2B3A33, { roughness: 0.7 }), 0, DECK + 0.05, -2.5, ship);
   }
+  const shipProc = ship.children.slice(shipProc0);
   // cargo: 20 ft containers in bays along the ship, plus our 40 ft slot left open
-  const BAYS = [-14.5, -11.4, -8.3, -5.2, -2.1, 1.0, 4.1, 7.2], ROWS = [-1.95, -0.65, 0.65, 1.95];
-  const OUR_ROW = 0.65, OUR_Z = 2.55, OUR_TIER = 2; // our container spans bays 1.0 and 4.1 at row +0.65
+  const BAYS = [-11.2, -8.1, -5.0, -1.9, 1.2, 4.3, 7.4], ROWS = [-1.8, -0.6, 0.6, 1.8];
+  const OUR_ROW = 0.6, OUR_Z = 2.75, OUR_TIER = 1; // our container spans bays 1.2 and 4.3 at row +0.6
   { const R = rand(77);
     ship.add(stackGrid(140, put => {
       BAYS.forEach((z, bi) => ROWS.forEach(x => {
-        const ours = Math.abs(x - OUR_ROW) < 0.01 && (bi === 5 || bi === 6);
-        const max = bi === 0 ? 2 : bi === 1 ? 3 : 4;
+        const ours = Math.abs(x - OUR_ROW) < 0.01 && (bi === 4 || bi === 5);
+        const max = bi === 0 ? 1 : bi === 1 ? 2 : 3;
         const tiers = ours ? OUR_TIER : 1 + Math.floor(R() * max);
         for (let t = 0; t < tiers; t++) put(x, DECK + 0.1 + 0.65 + t * 1.3, z, 1.2, 1.28, 2.95, PALETTE[Math.floor(R() * PALETTE.length)]);
       }));
@@ -542,6 +547,7 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   // AIRCRAFT (samples by air)
   // ======================================================================
   const plane = new THREE.Group(); scene.add(plane);
+  let planeProc = [];
   {
     const body = std(0xF4F3EF, { metalness: 0.3, roughness: 0.35 });
     const fus = new THREE.CapsuleGeometry(0.75, 9, 8, 20); fus.rotateX(Math.PI / 2); mesh(fus, body, 0, 0, 0, plane);
@@ -559,6 +565,7 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
       if (wordmark) { const c = document.createElement('canvas'); c.width = wordmark.width; c.height = wordmark.height; const cg = c.getContext('2d'); cg.drawImage(wordmark, 0, 0); cg.globalCompositeOperation = 'source-in'; cg.fillStyle = '#123222'; cg.fillRect(0, 0, c.width, c.height); g.drawImage(c, (W - lw) / 2, 10, lw, lw * c.height / c.width); } });
     for (const s of [-1, 1]) { const n = mesh(new THREE.PlaneGeometry(3.6, 0.68), new THREE.MeshStandardMaterial({ map: nm, transparent: true, roughness: 0.4 }), s * 0.77, 0.15, -0.6, plane, false); n.rotation.y = s * Math.PI / 2; }
     plane.scale.setScalar(1.6);
+    planeProc = plane.children.slice();
     plane.userData.nav = [mesh(new THREE.SphereGeometry(0.12, 8, 6), glow(4, 0.2, 0.2), -7.3, -0.3, 1.9, plane, false), mesh(new THREE.SphereGeometry(0.12, 8, 6), glow(0.2, 4, 0.6), 7.3, -0.3, 1.9, plane, false)];
     plane.userData.strobe = mesh(new THREE.SphereGeometry(0.14, 8, 6), glow(5, 5, 5), 0, 2.9, 6.1, plane, false);
     const trailTex = tex(32, 512, (g, W, H) => { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(255,255,255,.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); const gx = g.createLinearGradient(0, 0, W, 0); gx.addColorStop(0, 'rgba(0,0,0,1)'); gx.addColorStop(.5, 'rgba(0,0,0,0)'); gx.addColorStop(1, 'rgba(0,0,0,1)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = gx; g.fillRect(0, 0, W, H); });
@@ -717,6 +724,7 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     // during the lift the pallets ride inside the container: hide them once doors shut
     const doorT = ease(span(0.305, 0.335, p));
     doors.forEach(({ hinge, s }) => { hinge.rotation.y = s * lerp(1.95, 0, doorT); });
+    if (contModel) { const shut = p >= 0.336; contModel.visible = shut; contProc.forEach(o => { o.visible = !shut; }); }
     const open = 1 - ss(0.3, 0.335, p);
     const see = ss(0.16, 0.2, p) * open;          // make near wall + roof see-through while loading
     contNear.material.opacity = 1 - 0.85 * see; contRoof.material.opacity = 1 - 0.9 * see;
@@ -871,6 +879,38 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   composer.addPass(finish);
   composer.addPass(new OutputPass());
 
+  // ---------------- realistic models (loaded after the scene is running; procedural ones stay as fallback) ----------------
+  // Models: "Shipping Container" by chaschinkaa, "Cargo Ship" and "Boeing Dream Lifter" from Sketchfab, CC BY 4.0;
+  // re-coloured, reduced and compressed for this page. Credits are in the site footer.
+  const loader = new GLTFLoader();
+  const prep = (root, shadows = true) => { root.traverse(o => { if (o.isMesh) { o.castShadow = shadows; o.receiveShadow = true; const mm = o.material; if (mm && mm.map) { mm.map.anisotropy = 8; } } }); return root; };
+  const brandDecal = (w, h, dark) => new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.55, metalness: 0.1, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+    map: tex(1024, Math.round(1024 * h / w), (g, W, H) => { g.clearRect(0, 0, W, H); const ar = wordmark ? wordmark.height / wordmark.width : 0.25; const lw = Math.min(W * 0.62, H * 0.66 / ar); const lh = drawWordmark(g, (W - lw) / 2, H * 0.1, lw);
+      if (dark) { g.globalCompositeOperation = 'source-in'; g.fillStyle = '#123222'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+      g.fillStyle = '#C9A45C'; g.fillRect((W - lw * 0.6) / 2, H * 0.1 + lh + H * 0.07, lw * 0.6, Math.max(4, H * 0.035)); }) });
+  let modelsReady = false;
+  const loadModels = async () => {
+    const get = f => loader.loadAsync('models/' + f).then(g => prep(g.scene)).catch(() => null);
+    // container: unit box in the file, stretched to the 40 ft size used here
+    const c = await get('container.glb');
+    if (c) { c.scale.set(CL, CH, CW); contModel = new THREE.Group(); contModel.add(c);
+      cont.add(contModel);
+      const dm = brandDecal(CL * 0.8, CH * 0.62);
+      for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(CL * 0.8, CH * 0.62), dm); d.position.set(0, CH * 0.52, s * (CW / 2 + 0.012)); d.rotation.y = s > 0 ? 0 : Math.PI; contModel.add(d); }
+      contModel.visible = false; }
+    const sh = await get('ship.glb');
+    if (sh) { shipProc.forEach(o => { if (!o.userData.shipName) o.visible = false; else { o.position.set(o.userData.shipName * 2.47, 0.75, -1.5); o.scale.setScalar(0.8); } }); ship.add(sh); }
+    const pl = await get('plane.glb');
+    if (pl) { planeProc.forEach(o => { o.visible = false; }); plane.add(pl);
+      const [nl, nr] = plane.userData.nav; nl.position.set(-4.85, -0.35, 2.3); nr.position.set(4.85, -0.35, 2.3); plane.userData.strobe.position.set(0, 1.55, 5.2);
+      plane.children.forEach(o => { if (o.geometry && o.geometry.parameters && o.geometry.parameters.height === 26) { o.position.x = Math.sign(o.position.x) * 3.4; o.position.y = -1.0; o.position.z = 13; } });
+      const td = brandDecal(2.0, 0.5);
+      for (const s of [-1, 1]) { const d = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 0.5), td); d.position.set(s * 0.13, 0.75, 4.25); d.rotation.y = s * Math.PI / 2; plane.add(d); } }
+
+    modelsReady = true;
+  };
+  setTimeout(() => { const go = () => loadModels().catch(e => { console.warn('ZINORA models', e); }); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else go(); }, 600);
+
   // ---------------- player: plays by itself, chapters and the bar let visitors jump or scrub ----------------
   const JUMP = [0, 0.172, 0.352, 0.642, 0.807, 0.947]; // chapter starts, just after the wipes
   const DUR = SMALL ? 30 : 32;               // seconds for the whole journey at normal speed
@@ -937,5 +977,5 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     finish.uniforms.uTime.value = t % 10; composer.render();
   }, resize);
   // allow tests / debugging to jump to a position
-  window.__zinoraJourney = { render(p, t = 0) { playing = false; syncBtn(); pS = p; tgt = null; tNow = t; update(p, t); composer.render(); }, state: () => ({ p: pS, playing, q, bloom: bloom.enabled }) };
+  window.__zinoraJourney = { render(p, t = 0) { playing = false; syncBtn(); pS = p; tgt = null; tNow = t; update(p, t); composer.render(); }, state: () => ({ p: pS, playing, q, bloom: bloom.enabled, models: modelsReady }) };
 }
