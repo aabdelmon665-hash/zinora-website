@@ -28,7 +28,7 @@ const C = {
 };
 
 export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DPR, runWhenVisible }) {
-  const [wordmark, ...bagImgs] = await Promise.all(['img/wordmark.png', 'img/bbq.webp', 'img/honey.webp', 'img/cheese.webp', 'img/thyme.webp'].map(loadImg));
+  const [wordmark, ...bagImgs] = await Promise.all(['img/wordmark.png', 'img/bbq.webp', 'img/honey.webp', 'img/cheese.webp', 'img/oregano.webp'].map(loadImg));
 
   // ---------------- renderer / scene ----------------
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });

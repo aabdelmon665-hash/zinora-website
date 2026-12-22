@@ -1,6 +1,6 @@
 // ZINORA site text in four languages. Pick with the switcher or ?lang=en|de|tr|ar
 (function () {
-  const FLAV_KEYS = ['bbq', 'honey', 'cheese', 'thyme'];
+  const FLAV_KEYS = ['bbq', 'honey', 'cheese', 'oregano'];
   const L = {
     en: {
       "fact.pv": "7.8–8.3 g",
@@ -27,11 +27,11 @@
       "flv.bbq": "Barbecue",
       "flv.honey": "Honey & Mustard",
       "flv.cheese": "Cheese & Chilli",
-      "flv.thyme": "Thyme & Olive",
-      "flvd.bbq": "Smoky, rich and bold.",
+      "flv.oregano": "Oregano & Olive",
+      "flvd.bbq": "Rich, bold barbecue spices.",
       "flvd.honey": "Sweet, tangy and smooth.",
       "flvd.cheese": "Cheesy, with a chilli kick.",
-      "flvd.thyme": "Mediterranean herbs and olive.",
+      "flvd.oregano": "Oregano and olive, Mediterranean style.",
       "ft.kick": "Why ZINORA · all four flavors",
       "ft.h2": "Good taste, <em>clear facts.</em>",
       "ft.cert": "On every pack",
@@ -94,7 +94,7 @@
       "box.bags": "21,120 bags",
       "box.ct": "2,112 cartons · 24 pallets",
       "box.mix": "All 4 flavors can be mixed",
-      "tbl": [["Product","ZINORA Rice Chips, air-popped, triangle shape"],["Flavors","Barbecue · Honey & Mustard · Cheese & Chilli · Thyme & Olive"],["Net weight","60 g per bag"],["Bag size","18 × 26 cm"],["Carton","10 bags"],["Pallet","88 cartons"],["40 ft container","24 pallets · 2,112 cartons · 21,120 bags"],["On the pack","Gluten free · No added sugar · Source of fibre · Non GMO · No trans fat"],["Origin","Made in Türkiye"]],
+      "tbl": [["Product","ZINORA Rice Chips, air-popped, triangle shape"],["Flavors","Barbecue · Honey & Mustard · Cheese & Chilli · Oregano & Olive"],["Net weight","60 g per bag"],["Bag size","18 × 26 cm"],["Carton","10 × 60 g bags (600 g) · shelf-ready display carton with tear-off front · 393 × 298 × 175 mm"],["Pallet","88 cartons"],["40 ft container","24 pallets · 2,112 cartons · 21,120 bags"],["On the pack","Gluten free · No added sugar · Source of fibre · Non GMO · No trans fat"],["Shelf life","12 months"],["Origin","Made in Türkiye"]],
       "pt.kick": "Partnership",
       "pt.h2": "We grow <em>with our partners.</em>",
       "pt.list": [["Marketing kit","Catalogue, product images and ready-to-post social media designs."],["Product samples","Samples of all four flavors to evaluate taste and quality before ordering."],["Export documents","Health certificate, certificate of origin, invoice and packing list prepared for you."],["Mixed containers","Combine all four flavors in one 40 ft container to match your market."],["Dedicated support","One direct contact on WhatsApp and email in English, Arabic and Turkish, from first sample to delivery."],["Grow with us","Open to distributors, agents and retailers worldwide."]],
@@ -115,8 +115,16 @@
       "ft.by": "Produced by ACHIEVE GLOBAL DANIŞMANLIK VE DIŞ TİCARET LTD. ŞTİ. · İstanbul, Türkiye",
       "ft.copy": "© 2026 ZINORA · Made in Türkiye",
       "fact.fibre": "fibre per 100 g",
-      "nf": {"t":"Nutrition facts & ingredients","h100":"per 100 g","h60":"per 60 g bag","ri":"%RI*","rows":["Energy","Fat","of which saturates","of which trans fat","Carbohydrate","of which sugars","Fibre","Protein","Salt"],"fn":"*Reference intake of an average adult (8400 kJ / 2000 kcal). Fibre has no reference intake.","ing":"Ingredients & allergens","more":"For all flavours","soon":"Ingredient list coming soon.","store":"Store in a cool, dry place away from direct sunlight. Not suitable for children under 4 years (choking risk). None of our products contain lard or pork-derived additives. Best before date and batch number: see packaging."},
-      "ing": {"bbq":"Rice (82%), sunflower oil (11%), barbecue seasoning (8%) [maltodextrin, salt, hydrolysed vegetable protein (soy), smoked oil, smoke flavouring, paprika, yeast extract, natural flavouring]. Allergens: contains soy. May contain traces of milk and mustard.","honey":"Rice (82%), sunflower oil (11%), honey & mustard seasoning (8%) [maltodextrin, salt, whey powder (milk), preservative (sodium diacetate E262), turmeric, natural flavouring, sweetener (steviol glycosides E960)]. Contains sweetener. Allergens: contains milk and mustard.","cheese":"Rice (82%), sunflower oil (11%), cheese & chilli seasoning (8%) [maltodextrin, whey powder (milk), salt, acidity regulator (lactic acid E270), chilli pepper powder, paprika, natural flavouring]. Allergens: contains milk."}
+      "nf": {"t":"Nutrition facts & ingredients","h100":"per 100 g","h60":"per 60 g bag","ri":"%RI*","rows":["Energy","Fat","of which saturates","of which trans fat","Carbohydrate","of which sugars","Fibre","Protein","Salt"],"fn":"*Reference intake of an average adult (8400 kJ / 2000 kcal). Fibre has no reference intake.","ing":"Ingredients & allergens","more":"For all flavours","store":"Store in a cool, dry place away from direct sunlight. Not suitable for children under 4 years (choking risk). None of our products contain lard or pork-derived additives. Best before date and batch number: see packaging."},
+      "ing": {"bbq":"Rice (82%), sunflower oil (11%), barbecue seasoning (8%) [maltodextrin, salt, hydrolysed vegetable protein (soy), paprika, yeast extract, natural flavouring]. Allergens: contains soy. May contain traces of milk and mustard.","honey":"Rice (82%), sunflower oil (11%), honey & mustard seasoning (8%) [maltodextrin, salt, whey powder (milk), preservative (sodium diacetate E262), turmeric, natural flavouring, sweetener (steviol glycosides E960)]. Contains sweetener. Allergens: contains milk and mustard.","cheese":"Rice (82%), sunflower oil (11%), cheese & chilli seasoning (8%) [maltodextrin, whey powder (milk), salt, acidity regulator (lactic acid E270), chilli pepper powder, paprika, natural flavouring]. Allergens: contains milk.","oregano":"Rice (81%), sunflower oil (11%), oregano & olive seasoning (8%) [maltodextrin, salt, oregano, garlic powder, whey powder (milk), rice flour, anti-caking agent (silicon dioxide E551), yeast extract, acidity regulator (citric acid E330), antioxidant (ascorbic acid E300), olive flavouring, antioxidant (butylated hydroxyanisole E320)]. Allergens: contains milk."},
+      "pk.full": "Full pack",
+      "pk.carton": "Carton",
+      "pk.close": "Close",
+      "wh.kick": "Wholesale & export",
+      "wh.h": "Shelf-ready <em>display carton.</em>",
+      "wh.list": ["10 × 60 g bags per carton (600 g)","Display carton with a tear-off front, ready for the shelf","Outer size 393 × 298 × 175 mm","Shelf life 12 months · Made in Türkiye"],
+      "wh.alt": "ZINORA display cartons in four flavours",
+      "hero.alt": "The four ZINORA rice chips bags: Barbecue, Honey & Mustard, Cheese & Chilli, Oregano & Olive"
     },
     de: {
       "fact.pv": "7,8–8,3 g",
@@ -143,11 +151,11 @@
       "flv.bbq": "Barbecue",
       "flv.honey": "Honig & Senf",
       "flv.cheese": "Käse & Chili",
-      "flv.thyme": "Thymian & Olive",
-      "flvd.bbq": "Rauchig, kräftig und intensiv.",
+      "flv.oregano": "Oregano & Olive",
+      "flvd.bbq": "Kräftige Barbecue-Gewürze.",
       "flvd.honey": "Süß, würzig und mild.",
       "flvd.cheese": "Käsig, mit Chili-Schärfe.",
-      "flvd.thyme": "Mediterrane Kräuter und Olive.",
+      "flvd.oregano": "Oregano und Olive, mediterran.",
       "ft.kick": "Warum ZINORA · alle vier Sorten",
       "ft.h2": "Guter Geschmack, <em>klare Fakten.</em>",
       "ft.cert": "Auf jeder Packung",
@@ -210,7 +218,7 @@
       "box.bags": "21.120 Beutel",
       "box.ct": "2.112 Kartons · 24 Paletten",
       "box.mix": "Alle 4 Sorten kombinierbar",
-      "tbl": [["Produkt","ZINORA Rice Chips, luftgepufft, Dreiecksform"],["Sorten","Barbecue · Honig & Senf · Käse & Chili · Thymian & Olive"],["Nettogewicht","60 g pro Beutel"],["Beutelgröße","18 × 26 cm"],["Karton","10 Beutel"],["Palette","88 Kartons"],["40-Fuß-Container","24 Paletten · 2.112 Kartons · 21.120 Beutel"],["Auf der Packung","Glutenfrei · Ohne Zuckerzusatz · Ballaststoffquelle · Ohne Gentechnik"],["Herkunft","Hergestellt in der Türkei"]],
+      "tbl": [["Produkt","ZINORA Rice Chips, luftgepufft, Dreiecksform"],["Sorten","Barbecue · Honig & Senf · Käse & Chili · Oregano & Olive"],["Nettogewicht","60 g pro Beutel"],["Beutelgröße","18 × 26 cm"],["Karton","10 × 60-g-Beutel (600 g) · regalfertiger Display-Karton mit Abreißfront · 393 × 298 × 175 mm"],["Palette","88 Kartons"],["40-Fuß-Container","24 Paletten · 2.112 Kartons · 21.120 Beutel"],["Auf der Packung","Glutenfrei · Ohne Zuckerzusatz · Ballaststoffquelle · Ohne Gentechnik"],["Mindesthaltbarkeit","12 Monate"],["Herkunft","Hergestellt in der Türkei"]],
       "pt.kick": "Partnerschaft",
       "pt.h2": "Wir wachsen <em>mit unseren Partnern.</em>",
       "pt.list": [["Marketing-Kit","Katalog, Produktbilder und fertige Social-Media-Designs."],["Produktmuster","Muster aller vier Sorten, um Geschmack und Qualität vor der Bestellung zu prüfen."],["Exportdokumente","Gesundheitszeugnis, Ursprungszeugnis, Rechnung und Packliste – für Sie vorbereitet."],["Gemischte Container","Kombinieren Sie alle vier Sorten in einem 40-Fuß-Container, passend zu Ihrem Markt."],["Persönliche Betreuung","Ein direkter Ansprechpartner per WhatsApp und E-Mail auf Englisch, Arabisch und Türkisch – vom ersten Muster bis zur Lieferung."],["Gemeinsam wachsen","Offen für Distributoren, Agenten und Händler weltweit."]],
@@ -231,8 +239,16 @@
       "ft.by": "Produziert von ACHIEVE GLOBAL DANIŞMANLIK VE DIŞ TİCARET LTD. ŞTİ. · İstanbul, Türkei",
       "ft.copy": "© 2026 ZINORA · Hergestellt in der Türkei",
       "fact.fibre": "Ballaststoffe pro 100 g",
-      "nf": {"t":"Nährwerte & Zutaten","h100":"pro 100 g","h60":"pro 60-g-Beutel","ri":"%RM*","rows":["Energie","Fett","davon gesättigte Fettsäuren","davon Transfette","Kohlenhydrate","davon Zucker","Ballaststoffe","Eiweiß","Salz"],"fn":"*Referenzmenge für einen durchschnittlichen Erwachsenen (8400 kJ / 2000 kcal). Für Ballaststoffe gibt es keine Referenzmenge.","ing":"Zutaten & Allergene","more":"Für alle Sorten","soon":"Zutatenliste folgt in Kürze.","store":"Kühl und trocken lagern, vor direkter Sonneneinstrahlung schützen. Nicht geeignet für Kinder unter 4 Jahren (Erstickungsgefahr). Keines unserer Produkte enthält Schweineschmalz oder Zusatzstoffe vom Schwein. Mindesthaltbarkeitsdatum und Chargennummer: siehe Verpackung."},
-      "ing": {"bbq":"Reis (82 %), Sonnenblumenöl (11 %), Barbecue-Würzung (8 %) [Maltodextrin, Salz, hydrolysiertes Pflanzeneiweiß (Soja), geräuchertes Öl, Raucharoma, Paprika, Hefeextrakt, natürliches Aroma]. Allergene: enthält Soja. Kann Spuren von Milch und Senf enthalten.","honey":"Reis (82 %), Sonnenblumenöl (11 %), Honig-Senf-Würzung (8 %) [Maltodextrin, Salz, Molkenpulver (Milch), Konservierungsstoff (Natriumdiacetat E262), Kurkuma, natürliches Aroma, Süßungsmittel (Steviolglycoside E960)]. Mit Süßungsmittel. Allergene: enthält Milch und Senf.","cheese":"Reis (82 %), Sonnenblumenöl (11 %), Käse-Chili-Würzung (8 %) [Maltodextrin, Molkenpulver (Milch), Salz, Säureregulator (Milchsäure E270), Chilipulver, Paprika, natürliches Aroma]. Allergene: enthält Milch."}
+      "nf": {"t":"Nährwerte & Zutaten","h100":"pro 100 g","h60":"pro 60-g-Beutel","ri":"%RM*","rows":["Energie","Fett","davon gesättigte Fettsäuren","davon Transfette","Kohlenhydrate","davon Zucker","Ballaststoffe","Eiweiß","Salz"],"fn":"*Referenzmenge für einen durchschnittlichen Erwachsenen (8400 kJ / 2000 kcal). Für Ballaststoffe gibt es keine Referenzmenge.","ing":"Zutaten & Allergene","more":"Für alle Sorten","store":"Kühl und trocken lagern, vor direkter Sonneneinstrahlung schützen. Nicht geeignet für Kinder unter 4 Jahren (Erstickungsgefahr). Keines unserer Produkte enthält Schweineschmalz oder Zusatzstoffe vom Schwein. Mindesthaltbarkeitsdatum und Chargennummer: siehe Verpackung."},
+      "ing": {"bbq":"Reis (82 %), Sonnenblumenöl (11 %), Barbecue-Würzung (8 %) [Maltodextrin, Salz, hydrolysiertes Pflanzeneiweiß (Soja), Paprika, Hefeextrakt, natürliches Aroma]. Allergene: enthält Soja. Kann Spuren von Milch und Senf enthalten.","honey":"Reis (82 %), Sonnenblumenöl (11 %), Honig-Senf-Würzung (8 %) [Maltodextrin, Salz, Molkenpulver (Milch), Konservierungsstoff (Natriumdiacetat E262), Kurkuma, natürliches Aroma, Süßungsmittel (Steviolglycoside E960)]. Mit Süßungsmittel. Allergene: enthält Milch und Senf.","cheese":"Reis (82 %), Sonnenblumenöl (11 %), Käse-Chili-Würzung (8 %) [Maltodextrin, Molkenpulver (Milch), Salz, Säureregulator (Milchsäure E270), Chilipulver, Paprika, natürliches Aroma]. Allergene: enthält Milch.","oregano":"Reis (81 %), Sonnenblumenöl (11 %), Oregano-Oliven-Würzung (8 %) [Maltodextrin, Salz, Oregano, Knoblauchpulver, Molkenpulver (Milch), Reismehl, Trennmittel (Siliciumdioxid E551), Hefeextrakt, Säureregulator (Citronensäure E330), Antioxidationsmittel (Ascorbinsäure E300), Olivenaroma, Antioxidationsmittel (Butylhydroxyanisol E320)]. Allergene: enthält Milch."},
+      "pk.full": "Ganze Packung",
+      "pk.carton": "Karton",
+      "pk.close": "Schließen",
+      "wh.kick": "Großhandel & Export",
+      "wh.h": "Regalfertiger <em>Display-Karton.</em>",
+      "wh.list": ["10 × 60-g-Beutel pro Karton (600 g)","Display-Karton mit Abreißfront, direkt regalfertig","Außenmaß 393 × 298 × 175 mm","Mindesthaltbarkeit 12 Monate · Hergestellt in der Türkei"],
+      "wh.alt": "ZINORA Display-Kartons in vier Sorten",
+      "hero.alt": "Die vier ZINORA Rice-Chips-Beutel: Barbecue, Honig & Senf, Käse & Chili, Oregano & Olive"
     },
     tr: {
       "fact.pv": "7,8–8,3 g",
@@ -259,11 +275,11 @@
       "flv.bbq": "Barbekü",
       "flv.honey": "Bal & Hardal",
       "flv.cheese": "Peynir & Acı Biber",
-      "flv.thyme": "Kekik & Zeytin",
-      "flvd.bbq": "Füme, yoğun ve güçlü.",
+      "flv.oregano": "Kekik & Zeytin",
+      "flvd.bbq": "Zengin ve güçlü barbekü baharatı.",
       "flvd.honey": "Tatlı, ekşimsi ve yumuşak.",
       "flvd.cheese": "Peynirli, acı biber dokunuşlu.",
-      "flvd.thyme": "Akdeniz otları ve zeytin.",
+      "flvd.oregano": "Kekik ve zeytin, Akdeniz usulü.",
       "ft.kick": "Neden ZINORA · dört lezzette de",
       "ft.h2": "Güzel lezzet, <em>net bilgiler.</em>",
       "ft.cert": "Her pakette",
@@ -326,7 +342,7 @@
       "box.bags": "21.120 paket",
       "box.ct": "2.112 koli · 24 palet",
       "box.mix": "4 lezzet karışık yüklenebilir",
-      "tbl": [["Ürün","ZINORA Pirinç Cipsi, havayla patlatılmış, üçgen"],["Lezzetler","Barbekü · Bal & Hardal · Peynir & Acı Biber · Kekik & Zeytin"],["Net ağırlık","Paket başına 60 g"],["Paket ölçüsü","18 × 26 cm"],["Koli","10 paket"],["Palet","88 koli"],["40 ft konteyner","24 palet · 2.112 koli · 21.120 paket"],["Ambalajda","Glutensiz · İlave şeker içermez · Lif kaynağı · Trans yağ içermez"],["Menşei","Türkiye'de üretilmiştir"]],
+      "tbl": [["Ürün","ZINORA Pirinç Cipsi, havayla patlatılmış, üçgen"],["Lezzetler","Barbekü · Bal & Hardal · Peynir & Acı Biber · Kekik & Zeytin"],["Net ağırlık","Paket başına 60 g"],["Paket ölçüsü","18 × 26 cm"],["Koli","10 × 60 g paket (600 g) · ön kısmı yırtılarak açılan, rafa hazır teşhir kolisi · 393 × 298 × 175 mm"],["Palet","88 koli"],["40 ft konteyner","24 palet · 2.112 koli · 21.120 paket"],["Ambalajda","Glutensiz · İlave şeker içermez · Lif kaynağı · Trans yağ içermez"],["Raf ömrü","12 ay"],["Menşei","Türkiye'de üretilmiştir"]],
       "pt.kick": "İş birliği",
       "pt.h2": "İş ortaklarımızla <em>birlikte büyüyoruz.</em>",
       "pt.list": [["Pazarlama kiti","Katalog, ürün görselleri ve paylaşıma hazır sosyal medya tasarımları."],["Ürün numuneleri","Sipariş öncesi tat ve kaliteyi denemeniz için dört lezzetten numune."],["İhracat belgeleri","Sağlık sertifikası, menşe şahadetnamesi, fatura ve çeki listesi sizin için hazırlanır."],["Karışık konteyner","Dört lezzeti pazarınıza göre tek bir 40 ft konteynerde birleştirin."],["Birebir destek","İlk numuneden teslimata kadar WhatsApp ve e-postada İngilizce, Arapça ve Türkçe tek bir muhatap."],["Birlikte büyüyelim","Dünya genelinde distribütör, acente ve perakendecilere açığız."]],
@@ -347,8 +363,16 @@
       "ft.by": "Üretici: ACHIEVE GLOBAL DANIŞMANLIK VE DIŞ TİCARET LTD. ŞTİ. · İstanbul, Türkiye",
       "ft.copy": "© 2026 ZINORA · Türkiye'de üretilmiştir",
       "fact.fibre": "100 g'da lif",
-      "nf": {"t":"Besin değerleri & içindekiler","h100":"100 g'da","h60":"60 g'lık pakette","ri":"%BRD*","rows":["Enerji","Yağ","Doymuş yağ","Trans yağ","Karbonhidrat","Şekerler","Lif","Protein","Tuz"],"fn":"*Ortalama bir yetişkin için beslenme referans değeri (8400 kJ / 2000 kcal). Lif için referans değer yoktur.","ing":"İçindekiler & alerjenler","more":"Tüm lezzetler için","soon":"İçindekiler listesi yakında.","store":"Serin ve kuru bir yerde, doğrudan güneş ışığından uzak saklayınız. 4 yaşından küçük çocuklar için uygun değildir (boğulma riski). Ürünlerimizin hiçbiri domuz yağı veya domuz kaynaklı katkı maddesi içermez. Son tüketim tarihi ve parti numarası: ambalaja bakınız."},
-      "ing": {"bbq":"Pirinç (%82), ayçiçek yağı (%11), barbekü çeşnisi (%8) [maltodekstrin, tuz, hidrolize bitkisel protein (soya), tütsülenmiş yağ, duman aroması, kırmızı toz biber, maya ekstraktı, doğal aroma]. Alerjen: soya içerir. Süt ve hardal izleri içerebilir.","honey":"Pirinç (%82), ayçiçek yağı (%11), bal & hardal çeşnisi (%8) [maltodekstrin, tuz, peynir altı suyu tozu (süt), koruyucu (sodyum diasetat E262), zerdeçal, doğal aroma, tatlandırıcı (steviol glikozitleri E960)]. Tatlandırıcı içerir. Alerjen: süt ve hardal içerir.","cheese":"Pirinç (%82), ayçiçek yağı (%11), peynir & acı biber çeşnisi (%8) [maltodekstrin, peynir altı suyu tozu (süt), tuz, asitlik düzenleyici (laktik asit E270), acı biber tozu, kırmızı toz biber, doğal aroma]. Alerjen: süt içerir."}
+      "nf": {"t":"Besin değerleri & içindekiler","h100":"100 g'da","h60":"60 g'lık pakette","ri":"%BRD*","rows":["Enerji","Yağ","Doymuş yağ","Trans yağ","Karbonhidrat","Şekerler","Lif","Protein","Tuz"],"fn":"*Ortalama bir yetişkin için beslenme referans değeri (8400 kJ / 2000 kcal). Lif için referans değer yoktur.","ing":"İçindekiler & alerjenler","more":"Tüm lezzetler için","store":"Serin ve kuru bir yerde, doğrudan güneş ışığından uzak saklayınız. 4 yaşından küçük çocuklar için uygun değildir (boğulma riski). Ürünlerimizin hiçbiri domuz yağı veya domuz kaynaklı katkı maddesi içermez. Son tüketim tarihi ve parti numarası: ambalaja bakınız."},
+      "ing": {"bbq":"Pirinç (%82), ayçiçek yağı (%11), barbekü çeşnisi (%8) [maltodekstrin, tuz, hidrolize bitkisel protein (soya), kırmızı toz biber, maya ekstraktı, doğal aroma]. Alerjen: soya içerir. Süt ve hardal izleri içerebilir.","honey":"Pirinç (%82), ayçiçek yağı (%11), bal & hardal çeşnisi (%8) [maltodekstrin, tuz, peynir altı suyu tozu (süt), koruyucu (sodyum diasetat E262), zerdeçal, doğal aroma, tatlandırıcı (steviol glikozitleri E960)]. Tatlandırıcı içerir. Alerjen: süt ve hardal içerir.","cheese":"Pirinç (%82), ayçiçek yağı (%11), peynir & acı biber çeşnisi (%8) [maltodekstrin, peynir altı suyu tozu (süt), tuz, asitlik düzenleyici (laktik asit E270), acı biber tozu, kırmızı toz biber, doğal aroma]. Alerjen: süt içerir.","oregano":"Pirinç (%81), ayçiçek yağı (%11), kekik & zeytin çeşnisi (%8) [maltodekstrin, tuz, kekik, sarımsak tozu, peynir altı suyu tozu (süt), pirinç unu, topaklanmayı önleyici (silisyum dioksit E551), maya ekstraktı, asitlik düzenleyici (sitrik asit E330), antioksidan (askorbik asit E300), zeytin aroması, antioksidan (bütillenmiş hidroksianisol E320)]. Alerjen: süt içerir."},
+      "pk.full": "Paketin tamamı",
+      "pk.carton": "Koli",
+      "pk.close": "Kapat",
+      "wh.kick": "Toptan & ihracat",
+      "wh.h": "Rafa hazır <em>teşhir kolisi.</em>",
+      "wh.list": ["Kolide 10 × 60 g paket (600 g)","Ön kısmı yırtılarak açılan, rafa hazır teşhir kolisi","Dış ölçü 393 × 298 × 175 mm","Raf ömrü 12 ay · Türkiye'de üretildi"],
+      "wh.alt": "Dört lezzette ZINORA teşhir kolileri",
+      "hero.alt": "Dört ZINORA pirinç cipsi paketi: Barbekü, Bal & Hardal, Peynir & Acı Biber, Kekik & Zeytin"
     },
     ar: {
       "fact.pv": "7.8–8.3 g",
@@ -375,11 +399,11 @@
       "flv.bbq": "باربكيو",
       "flv.honey": "العسل والخردل",
       "flv.cheese": "جبن وفلفل حار",
-      "flv.thyme": "زعتر وزيتون",
-      "flvd.bbq": "مدخّن، غني وجريء.",
+      "flv.oregano": "زعتر وزيتون",
+      "flvd.bbq": "توابل باربكيو غنية وجريئة.",
       "flvd.honey": "حلو، منعش وناعم.",
       "flvd.cheese": "بالجبن مع لسعة فلفل.",
-      "flvd.thyme": "أعشاب متوسطية وزيتون.",
+      "flvd.oregano": "أعشاب متوسطية وزيتون.",
       "ft.kick": "لماذا زينورا · لجميع النكهات الأربع",
       "ft.h2": "طعم رائع، <em>ومعلومات واضحة.</em>",
       "ft.cert": "على كل عبوة",
@@ -442,7 +466,7 @@
       "box.bags": "21,120 كيس",
       "box.ct": "2,112 كرتونة · 24 بالتة",
       "box.mix": "يمكن خلط النكهات الأربع",
-      "tbl": [["المنتج","رقائق أرز زينورا، منفوخة بالهواء، بشكل مثلث"],["النكهات","باربكيو · العسل والخردل · جبن وفلفل حار · زعتر وزيتون"],["الوزن الصافي","60 جم للكيس"],["مقاس الكيس","18 × 26 سم"],["الكرتونة","10 أكياس"],["البالتة","88 كرتونة"],["كونتينر 40 قدم","24 بالتة · 2,112 كرتونة · 21,120 كيس"],["على العبوة","خالٍ من الغلوتين · بدون سكر مضاف · مصدر للألياف · خالٍ من الكائنات المعدّلة وراثياً · خالٍ من الدهون المتحولة"],["المنشأ","صُنع في تركيا"]],
+      "tbl": [["المنتج","رقائق أرز زينورا، منفوخة بالهواء، بشكل مثلث"],["النكهات","باربكيو · العسل والخردل · جبن وفلفل حار · زعتر وزيتون"],["الوزن الصافي","60 جم للكيس"],["مقاس الكيس","18 × 26 سم"],["الكرتونة","10 أكياس × 60 غ (600 غ) · كرتونة عرض جاهزة للرف بواجهة قابلة للفتح · 393 × 298 × 175 مم"],["البالتة","88 كرتونة"],["كونتينر 40 قدم","24 بالتة · 2,112 كرتونة · 21,120 كيس"],["على العبوة","خالٍ من الغلوتين · بدون سكر مضاف · مصدر للألياف · خالٍ من الكائنات المعدّلة وراثياً · خالٍ من الدهون المتحولة"],["مدة الصلاحية","12 شهراً"],["المنشأ","صُنع في تركيا"]],
       "pt.kick": "الشراكة",
       "pt.h2": "ننمو <em>مع شركائنا.</em>",
       "pt.list": [["مواد تسويقية جاهزة","كتالوج وصور للمنتج وتصاميم سوشيال ميديا جاهزة للنشر."],["عينات للتجربة","عينات من النكهات الأربع لتجربة الطعم والجودة قبل الطلب."],["تجهيز مستندات التصدير","الشهادة الصحية وشهادة المنشأ والفاتورة وقائمة التعبئة جاهزة لك."],["كونتينر مشكّل","اجمع النكهات الأربع في كونتينر 40 قدم واحد حسب سوقك."],["متابعة مباشرة","تواصل مباشر على واتساب والبريد بالعربي والإنجليزي والتركي، من أول عينة حتى التسليم."],["نرحب بالموزعين والوكلاء","نرحب بالموزعين والوكلاء وتجار التجزئة حول العالم."]],
@@ -463,20 +487,28 @@
       "ft.by": "إنتاج ACHIEVE GLOBAL DANIŞMANLIK VE DIŞ TİCARET LTD. ŞTİ. · إسطنبول، تركيا",
       "ft.copy": "© 2026 زينورا · صُنع في تركيا",
       "fact.fibre": "ألياف لكل 100 غ",
-      "nf": {"t":"القيم الغذائية والمكونات","h100":"لكل 100 غ","h60":"لكل كيس 60 غ","ri":"%RI*","rows":["الطاقة","الدهون","منها دهون مشبعة","منها دهون متحولة","الكربوهيدرات","منها سكريات","الألياف","البروتين","الملح"],"fn":"*الكمية المرجعية لشخص بالغ متوسط (8400 كيلوجول / 2000 سعرة). لا توجد كمية مرجعية للألياف.","ing":"المكونات ومسببات الحساسية","more":"لجميع النكهات","soon":"قائمة المكونات قريباً.","store":"يُحفظ في مكان بارد وجاف بعيداً عن أشعة الشمس المباشرة. غير مناسب للأطفال دون 4 سنوات (خطر الاختناق). لا تحتوي أيٌّ من منتجاتنا على شحم الخنزير أو إضافات مشتقة من الخنزير. تاريخ انتهاء الصلاحية ورقم التشغيلة: انظر العبوة."},
-      "ing": {"bbq":"أرز (82%)، زيت دوار الشمس (11%)، تتبيلة باربكيو (8%) [مالتودكسترين، ملح، بروتين نباتي متحلل (صويا)، زيت مدخّن، نكهة دخان، بابريكا، خلاصة خميرة، منكّه طبيعي]. مسببات الحساسية: يحتوي على الصويا. قد يحتوي على آثار من الحليب والخردل.","honey":"أرز (82%)، زيت دوار الشمس (11%)، تتبيلة العسل والخردل (8%) [مالتودكسترين، ملح، مسحوق مصل الحليب (حليب)، مادة حافظة (ثنائي أسيتات الصوديوم E262)، كركم، منكّه طبيعي، مُحلٍّ (غليكوسيدات الستيفيول E960)]. يحتوي على مُحلٍّ. مسببات الحساسية: يحتوي على الحليب والخردل.","cheese":"أرز (82%)، زيت دوار الشمس (11%)، تتبيلة الجبن والفلفل الحار (8%) [مالتودكسترين، مسحوق مصل الحليب (حليب)، ملح، منظّم حموضة (حمض اللاكتيك E270)، مسحوق الفلفل الحار، بابريكا، منكّه طبيعي]. مسببات الحساسية: يحتوي على الحليب."}
+      "nf": {"t":"القيم الغذائية والمكونات","h100":"لكل 100 غ","h60":"لكل كيس 60 غ","ri":"%RI*","rows":["الطاقة","الدهون","منها دهون مشبعة","منها دهون متحولة","الكربوهيدرات","منها سكريات","الألياف","البروتين","الملح"],"fn":"*الكمية المرجعية لشخص بالغ متوسط (8400 كيلوجول / 2000 سعرة). لا توجد كمية مرجعية للألياف.","ing":"المكونات ومسببات الحساسية","more":"لجميع النكهات","store":"يُحفظ في مكان بارد وجاف بعيداً عن أشعة الشمس المباشرة. غير مناسب للأطفال دون 4 سنوات (خطر الاختناق). لا تحتوي أيٌّ من منتجاتنا على شحم الخنزير أو إضافات مشتقة من الخنزير. تاريخ انتهاء الصلاحية ورقم التشغيلة: انظر العبوة."},
+      "ing": {"bbq":"أرز (82%)، زيت دوار الشمس (11%)، تتبيلة باربكيو (8%) [مالتودكسترين، ملح، بروتين نباتي متحلل (صويا)، بابريكا، خلاصة خميرة، منكّه طبيعي]. مسببات الحساسية: يحتوي على الصويا. قد يحتوي على آثار من الحليب والخردل.","honey":"أرز (82%)، زيت دوار الشمس (11%)، تتبيلة العسل والخردل (8%) [مالتودكسترين، ملح، مسحوق مصل الحليب (حليب)، مادة حافظة (ثنائي أسيتات الصوديوم E262)، كركم، منكّه طبيعي، مُحلٍّ (غليكوسيدات الستيفيول E960)]. يحتوي على مُحلٍّ. مسببات الحساسية: يحتوي على الحليب والخردل.","cheese":"أرز (82%)، زيت دوار الشمس (11%)، تتبيلة الجبن والفلفل الحار (8%) [مالتودكسترين، مسحوق مصل الحليب (حليب)، ملح، منظّم حموضة (حمض اللاكتيك E270)، مسحوق الفلفل الحار، بابريكا، منكّه طبيعي]. مسببات الحساسية: يحتوي على الحليب.","oregano":"أرز (81%)، زيت دوار الشمس (11%)، تتبيلة الزعتر والزيتون (8%) [مالتودكسترين، ملح، زعتر، مسحوق الثوم، مسحوق مصل الحليب (حليب)، دقيق الأرز، مانع تكتل (ثاني أكسيد السيليكون E551)، خلاصة خميرة، منظّم حموضة (حمض الستريك E330)، مضاد أكسدة (حمض الأسكوربيك E300)، منكّه زيتون، مضاد أكسدة (هيدروكسي أنيسول البوتيل E320)]. مسببات الحساسية: يحتوي على الحليب."},
+      "pk.full": "العبوة كاملة",
+      "pk.carton": "الكرتونة",
+      "pk.close": "إغلاق",
+      "wh.kick": "الجملة والتصدير",
+      "wh.h": "كرتونة عرض <em>جاهزة للرف.</em>",
+      "wh.list": ["10 أكياس × 60 غ في الكرتونة (600 غ)","كرتونة عرض بواجهة قابلة للفتح، جاهزة للرف مباشرة","المقاس الخارجي 393 × 298 × 175 مم","مدة الصلاحية 12 شهراً · صُنع في تركيا"],
+      "wh.alt": "كراتين عرض زينورا بالنكهات الأربع",
+      "hero.alt": "أكياس رقائق أرز زينورا الأربعة: باربكيو، العسل والخردل، جبن وفلفل حار، زعتر وزيتون"
     }
   };
   // Arabic accent lines shown next to the English text (English page only)
-  const ACC = { 'flv.bbq': 'باربكيو', 'flv.honey': 'العسل والخردل', 'flv.cheese': 'جبن وفلفل حار', 'flv.thyme': 'زعتر وزيتون',
+  const ACC = { 'flv.bbq': 'باربكيو', 'flv.honey': 'العسل والخردل', 'flv.cheese': 'جبن وفلفل حار', 'flv.oregano': 'زعتر وزيتون',
     'ft.list': L.ar['ft.list'], 'pt.list': L.ar['pt.list'].map(x => x[0]) };
-  const FLV_COL = { bbq: ['#7A1A2A', '#F4E4E2'], honey: ['#B88A0A', '#FBF0CC'], cheese: ['#D9631F', '#FCE6D6'], thyme: ['#2A4A34', '#E1EEDD'] };
+  const FLV_COL = { bbq: ['#7A1A2A', '#F4E4E2'], honey: ['#B88A0A', '#FBF0CC'], cheese: ['#D9631F', '#FCE6D6'], oregano: ['#2A4A34', '#E1EEDD'] };
   // confirmed lab values, 18 Dec 2026: [per 100 g, per 60 g bag, %RI per bag]
   const NUT = {
     bbq: [['1766 kJ / 419 kcal', '1060 kJ / 251 kcal', 13], ['11 g', '6.6 g', 9], ['1.2 g', '0.7 g', 4], ['0 g', '0 g', null], ['70 g', '42 g', 16], ['1.2 g', '0.7 g', 1], ['5.3 g', '3.2 g', null], ['8.0 g', '4.8 g', 10], ['1.4 g', '0.83 g', 14]],
     honey: [['1750 kJ / 415 kcal', '1050 kJ / 249 kcal', 12], ['9.8 g', '5.9 g', 8], ['1.1 g', '0.7 g', 3], ['0 g', '0 g', null], ['71 g', '43 g', 16], ['1.2 g', '0.7 g', 1], ['5.3 g', '3.2 g', null], ['8.1 g', '4.9 g', 10], ['1.4 g', '0.81 g', 14]],
     cheese: [['1758 kJ / 418 kcal', '1055 kJ / 251 kcal', 13], ['12 g', '7.2 g', 10], ['1.4 g', '0.8 g', 4], ['0 g', '0 g', null], ['67 g', '40 g', 15], ['1.4 g', '0.8 g', 1], ['5.3 g', '3.2 g', null], ['7.8 g', '4.7 g', 9], ['1.4 g', '0.82 g', 14]],
-    thyme: [['1749 kJ / 415 kcal', '1049 kJ / 249 kcal', 12], ['9.7 g', '5.8 g', 8], ['1.1 g', '0.7 g', 3], ['0 g', '0 g', null], ['71 g', '43 g', 16], ['1.2 g', '0.7 g', 1], ['4.8 g', '2.9 g', null], ['8.3 g', '5.0 g', 10], ['1.4 g', '0.82 g', 14]],
+    oregano: [['1749 kJ / 415 kcal', '1049 kJ / 249 kcal', 12], ['9.7 g', '5.8 g', 8], ['1.1 g', '0.7 g', 3], ['0 g', '0 g', null], ['71 g', '43 g', 16], ['1.2 g', '0.7 g', 1], ['4.8 g', '2.9 g', null], ['8.3 g', '5.0 g', 10], ['1.4 g', '0.82 g', 14]],
   };
   const PT_ICONS = ['megaphone', 'sample', 'doc', 'mix', 'chat', 'globe'];
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -489,7 +521,10 @@
     document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
     document.querySelectorAll('[data-h]').forEach(el => { el.innerHTML = t(el.dataset.h); });
     const flv = document.getElementById('flv');
-    if (flv) flv.innerHTML = FLAV_KEYS.map(k => `<article class="fc" style="--c:${FLV_COL[k][0]};--t:${FLV_COL[k][1]}"><div class="ph"><img src="img/${k}.webp" alt="ZINORA ${esc(L.en['flv.' + k])}" loading="lazy"></div><div class="tx"><h3>${esc(t('flv.' + k))}</h3>${en ? `<div class="ar acc">${ACC['flv.' + k]}</div>` : ''}<p>${esc(t('flvd.' + k))}</p></div></article>`).join('');
+    if (flv) flv.innerHTML = FLAV_KEYS.map(k => `<article class="fc" style="--c:${FLV_COL[k][0]};--t:${FLV_COL[k][1]}"><div class="ph"><img src="img/${k}.webp" alt="ZINORA ${esc(L.en['flv.' + k])}" loading="lazy"></div><div class="tx"><h3>${esc(t('flv.' + k))}</h3>${en ? `<div class="ar acc">${ACC['flv.' + k]}</div>` : ''}<p>${esc(t('flvd.' + k))}</p><div class="pk"><button type="button" data-lb="img/pack/full-${k}.webp" data-cap="${esc(t('flv.' + k))} · ${esc(t('pk.full'))}">${esc(t('pk.full'))}</button><button type="button" data-lb="img/pack/carton-${k}.webp" data-cap="${esc(t('flv.' + k))} · ${esc(t('pk.carton'))}">${esc(t('pk.carton'))}</button></div></div></article>`).join('');
+    const whl = document.getElementById('whl'); if (whl) whl.innerHTML = t('wh.list').map(x => `<li>${esc(x)}</li>`).join('');
+    document.querySelectorAll('[data-alt]').forEach(el => { el.alt = t(el.dataset.alt); });
+    const stg = document.querySelector('.stage[role=img]'); if (stg) stg.setAttribute('aria-label', t('hero.alt'));
     const ft = document.getElementById('ft');
     if (ft) ft.innerHTML = t('ft.list').map(([k, x, sub]) => { const arx = (ACC['ft.list'].find(c => c[0] === k) || [])[1];
       return `<div class="fi">${ic(k)}<div><b>${esc(x)}</b>${k === 'protein' ? '' : `<span class="cert">${esc(t('ft.cert'))}</span>`}${sub ? `<small>${esc(sub)}</small>` : ''}${en && arx ? `<div class="ar acc">${arx}</div>` : ''}</div></div>`; }).join('') +

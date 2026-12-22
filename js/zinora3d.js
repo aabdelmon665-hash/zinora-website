@@ -70,7 +70,7 @@ const CHIP_STYLE = {
   bbq: { base: '#C98840', speck: ['#8A2A17', '#A8461F', '#5E1C10'] },
   honey: { base: '#DDA947', speck: ['#C98E1D', '#F2D27A', '#B07A12'] },
   cheese: { base: '#DE8A30', speck: ['#C4501C', '#F0B85A', '#B33A16'] },
-  thyme: { base: '#D8B871', speck: ['#4C6B2A', '#6E8A3A', '#3A5220'] }
+  oregano: { base: '#D8B871', speck: ['#4C6B2A', '#6E8A3A', '#3A5220'] }
 };
 function chipTextures(style, seed) {
   const R = rand(seed);
@@ -144,7 +144,7 @@ async function hero() {
     { k: 'bbq', ar: 'باربكيو', c: '#B03A48' },
     { k: 'honey', ar: 'العسل والخردل', c: '#E2AE14' },
     { k: 'cheese', ar: 'جبن وفلفل حار', c: '#E06A20' },
-    { k: 'thyme', ar: 'زعتر وزيتون', c: '#6E9A78' }
+    { k: 'oregano', ar: 'زعتر وزيتون', c: '#6E9A78' }
   ];
   const nameOf = k => (window.ZT ? window.ZT('flv.' + k) : k);
   const imgs = await Promise.all(FLV.map(f => loadImg(`img/${f.k}.webp`)));
@@ -175,7 +175,7 @@ async function hero() {
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.86, -0.35); scene.add(floor);
 
   // floating chips: cut-outs of the real ZINORA chips, gently curved
-  const chipImgs = await Promise.all(['bbq', 'honey', 'cheese', 'thyme'].map(k => loadImg(`img/chips/${k}.webp`)));
+  const chipImgs = await Promise.all(['bbq', 'honey', 'cheese', 'oregano'].map(k => loadImg(`img/chips/${k}.webp`)));
   const chipMats = chipImgs.map(img => { const t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true;
     return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.4 }); });
   const chipGeo = (img) => { const w = 0.62, h = w * img.height / img.width, g = new THREE.PlaneGeometry(w, h, 12, 12), p = g.attributes.position;
