@@ -911,45 +911,19 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
   };
   setTimeout(() => { const go = () => loadModels().catch(e => { console.warn('ZINORA models', e); }); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 1500 }); else go(); }, 600);
 
-  // ---------------- player: plays by itself, chapters and the bar let visitors jump or scrub ----------------
+  // ---------------- scroll-driven, like the container section: the page scroll moves the journey ----------------
   const JUMP = [0, 0.172, 0.352, 0.642, 0.807, 0.947]; // chapter starts, just after the wipes
-  const DUR = SMALL ? 30 : 32;               // seconds for the whole journey at normal speed
-  let pS = 0, playing = !REDUCED, hold = 0, dragging = false;
-  // visitor speed controls: wheel scrubs, scrolling and holding speed up, a tap skips to the next chapter
-  let tgt = null, boost = 0, held = false, downT = 0, holdTimer = 0;
-  const goTo = v => { tgt = clamp(v, 0, 1); hold = 0; };
-  const inView = () => { const r = stick.getBoundingClientRect(), vh = window.innerHeight; return r.top > -vh * 0.2 && r.bottom < vh * 1.2; };
-  stick.addEventListener('wheel', e => {
-    if (dragging || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !inView()) return;
-    const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * 800 : e.deltaY, base = tgt === null ? pS : tgt;
-    if ((dy > 0 && base >= 0.999) || (dy < 0 && base <= 0.001)) return;   // at either end the page scrolls on
-    e.preventDefault(); goTo(base + dy * 0.0005);
-  }, { passive: false });
-  let lastY = window.scrollY;
-  window.addEventListener('scroll', () => { const y = window.scrollY, d = Math.abs(y - lastY); lastY = y; if (d && inView()) boost = Math.min(6, boost + d * 0.03); }, { passive: true });
-  const skip = e => !!e.target.closest('.jctl, a, button, input');
-  stick.addEventListener('pointerdown', e => { if (skip(e) || e.button > 0) return; downT = performance.now(); clearTimeout(holdTimer); holdTimer = setTimeout(() => { held = true; stick.classList.add('fast'); }, 220); });
-  const up = () => { clearTimeout(holdTimer); if (held) { held = false; stick.classList.remove('fast'); downT = -1; } };
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => stick.addEventListener(n, up));
-  stick.addEventListener('click', e => { if (skip(e)) return; if (downT < 0) { downT = 0; return; }
-    const base = tgt === null ? pS : tgt, nx = JUMP.find(j => j > base + 0.01); goTo(nx === undefined ? (base >= 0.999 ? 0 : 1) : nx); });
-  stick.style.cursor = 'pointer';
-  const label = () => (window.ZT ? window.ZT(playing ? 'jy.pause' : 'jy.play') : (playing ? 'Pause' : 'Play'));
-  const syncBtn = () => { if (!ui.play) return; ui.play.dataset.state = playing ? 'playing' : 'paused'; ui.play.setAttribute('aria-label', label()); ui.play.title = label(); };
-  syncBtn(); document.addEventListener('zlang', syncBtn);
-  if (ui.play) ui.play.addEventListener('click', () => { if (pS >= 1) pS = 0; playing = !playing; hold = 0; syncBtn(); });
-  ui.rail.forEach((li, i) => { const b = li.querySelector('button'); if (b) b.addEventListener('click', () => { pS = JUMP[i]; hold = 0; if (REDUCED) render1(); }); });
-  // drag along the chapter bar to scrub
-  if (ui.railEl) {
-    const at = e => { const r = ui.railEl.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl'; let x = (e.clientX - r.left) / r.width; if (rtl) x = 1 - x; return clamp(x, 0, 1); };
-    let downX = 0;
-    ui.railEl.addEventListener('pointerdown', e => { downX = e.clientX; dragging = false; ui.railEl.setPointerCapture(e.pointerId); });
-    ui.railEl.addEventListener('pointermove', e => { if (!ui.railEl.hasPointerCapture(e.pointerId)) return; if (Math.abs(e.clientX - downX) > 6) { dragging = true; pS = at(e); if (REDUCED) render1(); } });
-    ui.railEl.addEventListener('pointerup', e => { ui.railEl.releasePointerCapture(e.pointerId);
-      if (!dragging) { const i = Math.min(5, Math.floor(at(e) * 6)); pS = JUMP[i]; hold = 0; if (REDUCED) render1(); }
-      setTimeout(() => { dragging = false; }, 0); });
-    ui.railEl.addEventListener('click', e => { if (e.detail > 0) { e.preventDefault(); e.stopPropagation(); } }, true); // pointer clicks handled above; keyboard clicks (detail 0) reach the buttons
-  }
+  const jwrap = stick.closest('.jscroll') || stick.parentElement;
+  let pS = 0, tgt = 0, playing = false, dragging = false;
+  const range = () => { const r = jwrap.getBoundingClientRect(); return { top: r.top + window.scrollY, len: Math.max(1, jwrap.offsetHeight - stick.offsetHeight) }; };
+  const fromScroll = () => { const { top, len } = range(); return clamp((window.scrollY - top) / len, 0, 1); };
+  const onScroll = () => { tgt = fromScroll(); if (REDUCED) { pS = tgt; render1(); } };
+  window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onScroll);
+  // chapter bar: shows where you are; a click scrolls the page to that chapter
+  const scrollToP = v => { const { top, len } = range(); window.scrollTo({ top: top + v * len + 2, behavior: REDUCED ? 'auto' : 'smooth' }); };
+  ui.rail.forEach((li, i) => { const bt = li.querySelector('button'); if (bt) bt.addEventListener('click', () => scrollToP(JUMP[i])); });
+  if (ui.play) ui.play.remove();
+  pS = tgt = fromScroll();
   // adaptive quality: lower resolution, then bloom, if frames get slow
   let q = DPR, slowT = 0;
   const setQ = v => { q = v; renderer.setPixelRatio(q); composer.setPixelRatio(q); composer.setSize(stick.clientWidth, stick.clientHeight); };
@@ -966,10 +940,7 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     tNow = t;
     const wall = performance.now(), real = (wall - lastWall) / 1000; lastWall = wall;
     if (dt > 0) {
-      if (tgt !== null && !dragging) { const d = tgt - pS, step = Math.max(0.25 * dt, Math.abs(d) * Math.min(1, dt * 7));
-        if (Math.abs(d) <= step) { pS = tgt; tgt = null; } else pS += Math.sign(d) * step; }
-      else if (playing && !dragging) { if (pS >= 1) { hold += dt; if (hold > 3) { pS = 0; hold = 0; } } else pS = Math.min(1, pS + dt * (1 + boost + (held ? 4 : 0)) / DUR); }
-      boost *= Math.exp(-dt * 2.5);
+      pS += (tgt - pS) * Math.min(1, dt * 6); if (Math.abs(tgt - pS) < 1e-4) pS = tgt;   // smooth follow of the scroll position
       if (real > 0 && real < 0.5) { slowT = real > 1 / 38 ? slowT + real : Math.max(0, slowT - real * 0.5);
         if (slowT > 1.5) { slowT = 0; if (q > 0.8) setQ(Math.max(0.75, q * 0.8)); else if (bloom.enabled) bloom.enabled = false; } }
     }
@@ -977,5 +948,5 @@ export async function journeyScene({ wrap, stick, canvas, ui, SMALL, REDUCED, DP
     finish.uniforms.uTime.value = t % 10; composer.render();
   }, resize);
   // allow tests / debugging to jump to a position
-  window.__zinoraJourney = { render(p, t = 0) { playing = false; syncBtn(); pS = p; tgt = null; tNow = t; update(p, t); composer.render(); }, state: () => ({ p: pS, playing, q, bloom: bloom.enabled, models: modelsReady }) };
+  window.__zinoraJourney = { render(p, t = 0) { pS = p; tgt = p; tNow = t; update(p, t); composer.render(); }, state: () => ({ p: pS, playing, q, bloom: bloom.enabled, models: modelsReady }) };
 }

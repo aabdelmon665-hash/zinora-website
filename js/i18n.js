@@ -49,7 +49,7 @@
       "jy.h2": "From our line <em>to your shelf.</em>",
       "jy.bags": "BAGS LOADED",
       "jy.cta": "Ask for samples →",
-      "jy.hint": "Scroll, tap or hold to speed up",
+      "jy.hint": "Scroll to follow the journey",
       "jy.play": "Play",
       "jy.pause": "Pause",
       "jy.c1": "Production",
@@ -173,7 +173,7 @@
       "jy.h2": "Von unserer Linie <em>in Ihr Regal.</em>",
       "jy.bags": "BEUTEL VERLADEN",
       "jy.cta": "Muster anfragen →",
-      "jy.hint": "Scrollen, tippen oder halten zum Beschleunigen",
+      "jy.hint": "Scrollen, um der Reise zu folgen",
       "jy.play": "Abspielen",
       "jy.pause": "Pause",
       "jy.c1": "Produktion",
@@ -297,7 +297,7 @@
       "jy.h2": "Üretim hattımızdan <em>rafınıza.</em>",
       "jy.bags": "YÜKLENEN PAKET",
       "jy.cta": "Numune isteyin →",
-      "jy.hint": "Hızlandırmak için kaydırın, dokunun ya da basılı tutun",
+      "jy.hint": "Yolculuğu izlemek için kaydırın",
       "jy.play": "Oynat",
       "jy.pause": "Duraklat",
       "jy.c1": "Üretim",
@@ -421,7 +421,7 @@
       "jy.h2": "من خط إنتاجنا <em>إلى رفوفك.</em>",
       "jy.bags": "كيس محمّل",
       "jy.cta": "اطلب عيّنات ←",
-      "jy.hint": "اسكرول أو اضغط أو اضغط مطوّلاً للتسريع",
+      "jy.hint": "مرّر للأسفل لمتابعة الرحلة",
       "jy.play": "تشغيل",
       "jy.pause": "إيقاف مؤقت",
       "jy.c1": "الإنتاج",
@@ -521,7 +521,7 @@
     document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
     document.querySelectorAll('[data-h]').forEach(el => { el.innerHTML = t(el.dataset.h); });
     const flv = document.getElementById('flv');
-    if (flv) flv.innerHTML = FLAV_KEYS.map(k => `<article class="fc" style="--c:${FLV_COL[k][0]};--t:${FLV_COL[k][1]}"><div class="ph"><img src="img/${k}.webp" alt="ZINORA ${esc(L.en['flv.' + k])}" loading="lazy"></div><div class="tx"><h3>${esc(t('flv.' + k))}</h3>${en ? `<div class="ar acc">${ACC['flv.' + k]}</div>` : ''}<p>${esc(t('flvd.' + k))}</p><div class="pk"><button type="button" data-lb="img/pack/full-${k}.webp" data-cap="${esc(t('flv.' + k))} · ${esc(t('pk.full'))}">${esc(t('pk.full'))}</button><button type="button" data-lb="img/pack/carton-${k}.webp" data-cap="${esc(t('flv.' + k))} · ${esc(t('pk.carton'))}">${esc(t('pk.carton'))}</button></div></div></article>`).join('');
+    if (flv) flv.innerHTML = FLAV_KEYS.map(k => `<article class="fc" style="--c:${FLV_COL[k][0]};--t:${FLV_COL[k][1]}"><div class="ph"><img src="img/${k}.webp" alt="ZINORA ${esc(L.en['flv.' + k])}" loading="lazy"></div><div class="tx"><h3>${esc(t('flv.' + k))}</h3>${en ? `<div class="ar acc">${ACC['flv.' + k]}</div>` : ''}<p>${esc(t('flvd.' + k))}</p></div></article>`).join('');
     const whl = document.getElementById('whl'); if (whl) whl.innerHTML = t('wh.list').map(x => `<li>${esc(x)}</li>`).join('');
     document.querySelectorAll('[data-alt]').forEach(el => { el.alt = t(el.dataset.alt); });
     const stg = document.querySelector('.stage[role=img]'); if (stg) stg.setAttribute('aria-label', t('hero.alt'));
