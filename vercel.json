@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/rice-chips", "destination": "/rice-chips.html" },
+    { "source": "/rice-chips/", "destination": "/rice-chips.html" }
+  ]
+}

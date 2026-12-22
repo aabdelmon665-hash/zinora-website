@@ -124,7 +124,30 @@
       "wh.h": "Shelf-ready <em>display carton.</em>",
       "wh.list": ["10 × 60 g bags per carton (600 g)","Display carton with a tear-off front, ready for the shelf","Outer size 393 × 298 × 175 mm","Shelf life 12 months · Made in Türkiye"],
       "wh.alt": "ZINORA display cartons in four flavours",
-      "hero.alt": "The four ZINORA rice chips bags: Barbecue, Honey & Mustard, Cheese & Chilli, Oregano & Olive"
+      "hero.alt": "The four ZINORA rice chips bags: Barbecue, Honey & Mustard, Cheese & Chilli, Oregano & Olive",
+      "rc.kick": "For importers, distributors & wholesalers",
+      "rc.h1": "ZINORA Rice Chips",
+      "rc.sub": "Popped, not fried · 60 g · 4 flavours",
+      "rc.cta": "Become a distributor",
+      "rc.wa": "WhatsApp",
+      "rc.flvh": "Four flavours",
+      "rc.flvp": "The claims printed on every bag. Full nutrition table on the main site.",
+      "rc.claims": ["Gluten free","No added sugar","No trans fat","Source of fibre"],
+      "rc.prot": "g protein per 100 g",
+      "rc.nat": "No added sugar: contains naturally occurring sugars.",
+      "rc.ing": "Ingredients & allergens",
+      "rc.trh": "Trade information",
+      "rc.trade": [["Bag","60 g"],["Carton","10 × 60 g (net 600 g) · 393 × 298 × 175 mm"],["Pallet","88 cartons"],["40 ft container","24 pallets · 2,112 cartons · ≈ 21,120 bags"],["Shelf life","12 months"],["Packing","Nitrogen-flushed bags"],["Origin","Made in Türkiye"],["Mixed loads","Mixed-flavour containers possible"]],
+      "rc.bch": "Barcodes",
+      "rc.bcf": "Flavour",
+      "rc.bcb": "Bag · EAN-13",
+      "rc.bcc": "Carton · GTIN-13",
+      "rc.fh": "Become a distributor / Request samples",
+      "rc.fp": "Tell us about your company. We reply within one business day.",
+      "rc.f": {"company":"Company name","country":"Country","person":"Contact person","phone":"Phone / WhatsApp","email":"Email","flavours":"Interested flavours","message":"Message","send":"Send request","sending":"Sending…","ok":"Thank you. Your request has been sent. We will contact you soon.","err":"Sending failed. Your email app will open with the request filled in.","req":"Required"},
+      "rc.or": "or contact us directly",
+      "rc.cat": "Catalogue (PDF)",
+      "ft.dist": "For distributors"
     },
     de: {
       "fact.pv": "7,8–8,3 g",
@@ -248,7 +271,30 @@
       "wh.h": "Regalfertiger <em>Display-Karton.</em>",
       "wh.list": ["10 × 60-g-Beutel pro Karton (600 g)","Display-Karton mit Abreißfront, direkt regalfertig","Außenmaß 393 × 298 × 175 mm","Mindesthaltbarkeit 12 Monate · Hergestellt in der Türkei"],
       "wh.alt": "ZINORA Display-Kartons in vier Sorten",
-      "hero.alt": "Die vier ZINORA Rice-Chips-Beutel: Barbecue, Honig & Senf, Käse & Chili, Oregano & Olive"
+      "hero.alt": "Die vier ZINORA Rice-Chips-Beutel: Barbecue, Honig & Senf, Käse & Chili, Oregano & Olive",
+      "rc.kick": "Für Importeure, Distributoren & Großhändler",
+      "rc.h1": "ZINORA Rice Chips",
+      "rc.sub": "Gepufft, nicht frittiert · 60 g · 4 Sorten",
+      "rc.cta": "Distributor werden",
+      "rc.wa": "WhatsApp",
+      "rc.flvh": "Vier Sorten",
+      "rc.flvp": "Die Angaben auf jedem Beutel. Vollständige Nährwerttabelle auf der Hauptseite.",
+      "rc.claims": ["Glutenfrei","Ohne Zuckerzusatz","Transfette: 0 g","Ballaststoffquelle"],
+      "rc.prot": "g Eiweiß pro 100 g",
+      "rc.nat": "Ohne Zuckerzusatz: enthält von Natur aus vorhandenen Zucker.",
+      "rc.ing": "Zutaten & Allergene",
+      "rc.trh": "Handelsinformationen",
+      "rc.trade": [["Beutel","60 g"],["Karton","10 × 60 g (netto 600 g) · 393 × 298 × 175 mm"],["Palette","88 Kartons"],["40-Fuß-Container","24 Paletten · 2.112 Kartons · ≈ 21.120 Beutel"],["Mindesthaltbarkeit","12 Monate"],["Verpackung","Mit Stickstoff begaste Beutel"],["Herkunft","Hergestellt in der Türkei"],["Mischladung","Container mit gemischten Sorten möglich"]],
+      "rc.bch": "Barcodes",
+      "rc.bcf": "Sorte",
+      "rc.bcb": "Beutel · EAN-13",
+      "rc.bcc": "Karton · GTIN-13",
+      "rc.fh": "Distributor werden / Muster anfordern",
+      "rc.fp": "Erzählen Sie uns von Ihrem Unternehmen. Wir antworten innerhalb eines Werktags.",
+      "rc.f": {"company":"Firmenname","country":"Land","person":"Ansprechpartner","phone":"Telefon / WhatsApp","email":"E-Mail","flavours":"Gewünschte Sorten","message":"Nachricht","send":"Anfrage senden","sending":"Wird gesendet…","ok":"Vielen Dank. Ihre Anfrage wurde gesendet. Wir melden uns in Kürze.","err":"Senden fehlgeschlagen. Ihr E-Mail-Programm öffnet sich mit der ausgefüllten Anfrage.","req":"Pflichtfeld"},
+      "rc.or": "oder direkt Kontakt aufnehmen",
+      "rc.cat": "Katalog (PDF)",
+      "ft.dist": "Für Distributoren"
     },
     tr: {
       "fact.pv": "7,8–8,3 g",
@@ -372,7 +418,30 @@
       "wh.h": "Rafa hazır <em>teşhir kolisi.</em>",
       "wh.list": ["Kolide 10 × 60 g paket (600 g)","Ön kısmı yırtılarak açılan, rafa hazır teşhir kolisi","Dış ölçü 393 × 298 × 175 mm","Raf ömrü 12 ay · Türkiye'de üretildi"],
       "wh.alt": "Dört lezzette ZINORA teşhir kolileri",
-      "hero.alt": "Dört ZINORA pirinç cipsi paketi: Barbekü, Bal & Hardal, Peynir & Acı Biber, Kekik & Zeytin"
+      "hero.alt": "Dört ZINORA pirinç cipsi paketi: Barbekü, Bal & Hardal, Peynir & Acı Biber, Kekik & Zeytin",
+      "rc.kick": "İthalatçılar, distribütörler ve toptancılar için",
+      "rc.h1": "ZINORA Pirinç Cipsi",
+      "rc.sub": "Patlatılmış, kızartılmamış · 60 g · 4 lezzet",
+      "rc.cta": "Distribütörümüz olun",
+      "rc.wa": "WhatsApp",
+      "rc.flvh": "Dört lezzet",
+      "rc.flvp": "Her pakette yazan beyanlar. Tam besin tablosu ana sitede.",
+      "rc.claims": ["Glutensiz","İlave şeker içermez","Trans yağ içermez","Lif kaynağı"],
+      "rc.prot": "g protein / 100 g",
+      "rc.nat": "İlave şeker içermez: doğal olarak bulunan şeker içerir.",
+      "rc.ing": "İçindekiler ve alerjenler",
+      "rc.trh": "Ticari bilgiler",
+      "rc.trade": [["Paket","60 g"],["Koli","10 × 60 g (net 600 g) · 393 × 298 × 175 mm"],["Palet","88 koli"],["40 ft konteyner","24 palet · 2.112 koli · ≈ 21.120 paket"],["Raf ömrü","12 ay"],["Ambalaj","Azot gazlı paketler"],["Menşe","Türkiye'de üretildi"],["Karışık yükleme","Karışık lezzetli konteyner mümkün"]],
+      "rc.bch": "Barkodlar",
+      "rc.bcf": "Lezzet",
+      "rc.bcb": "Paket · EAN-13",
+      "rc.bcc": "Koli · GTIN-13",
+      "rc.fh": "Distribütörümüz olun / Numune isteyin",
+      "rc.fp": "Firmanızı kısaca anlatın. Bir iş günü içinde dönüş yapıyoruz.",
+      "rc.f": {"company":"Firma adı","country":"Ülke","person":"Yetkili kişi","phone":"Telefon / WhatsApp","email":"E-posta","flavours":"İlgilendiğiniz lezzetler","message":"Mesaj","send":"Talebi gönder","sending":"Gönderiliyor…","ok":"Teşekkürler. Talebiniz gönderildi. En kısa sürede size dönüş yapacağız.","err":"Gönderilemedi. E-posta uygulamanız talep dolu olarak açılacak.","req":"Zorunlu"},
+      "rc.or": "veya doğrudan bize ulaşın",
+      "rc.cat": "Katalog (PDF)",
+      "ft.dist": "Distribütörler için"
     },
     ar: {
       "fact.pv": "7.8–8.3 g",
@@ -496,7 +565,30 @@
       "wh.h": "كرتونة عرض <em>جاهزة للرف.</em>",
       "wh.list": ["10 أكياس × 60 غ في الكرتونة (600 غ)","كرتونة عرض بواجهة قابلة للفتح، جاهزة للرف مباشرة","المقاس الخارجي 393 × 298 × 175 مم","مدة الصلاحية 12 شهراً · صُنع في تركيا"],
       "wh.alt": "كراتين عرض زينورا بالنكهات الأربع",
-      "hero.alt": "أكياس رقائق أرز زينورا الأربعة: باربكيو، العسل والخردل، جبن وفلفل حار، زعتر وزيتون"
+      "hero.alt": "أكياس رقائق أرز زينورا الأربعة: باربكيو، العسل والخردل، جبن وفلفل حار، زعتر وزيتون",
+      "rc.kick": "للمستوردين والموزعين وتجار الجملة",
+      "rc.h1": "رقائق أرز زينورا",
+      "rc.sub": "منفوخة وغير مقلية · 60 غ · 4 نكهات",
+      "rc.cta": "كن موزعاً لنا",
+      "rc.wa": "واتساب",
+      "rc.flvh": "أربع نكهات",
+      "rc.flvp": "الادعاءات المطبوعة على كل كيس. الجدول الغذائي الكامل في الموقع الرئيسي.",
+      "rc.claims": ["خالٍ من الغلوتين","بدون سكر مضاف","خالٍ من الدهون المتحولة","مصدر للألياف"],
+      "rc.prot": "غ بروتين لكل 100 غ",
+      "rc.nat": "بدون سكر مضاف: يحتوي على سكريات طبيعية.",
+      "rc.ing": "المكونات ومسببات الحساسية",
+      "rc.trh": "معلومات تجارية",
+      "rc.trade": [["الكيس","60 غ"],["الكرتونة","10 × 60 غ (صافي 600 غ) · 393 × 298 × 175 مم"],["البالتة","88 كرتونة"],["حاوية 40 قدم","24 بالتة · 2,112 كرتونة · ≈ 21,120 كيس"],["مدة الصلاحية","12 شهراً"],["التعبئة","أكياس معبأة بغاز النيتروجين"],["المنشأ","صُنع في تركيا"],["التحميل المختلط","يمكن تحميل حاوية بنكهات مختلطة"]],
+      "rc.bch": "الباركود",
+      "rc.bcf": "النكهة",
+      "rc.bcb": "الكيس · EAN-13",
+      "rc.bcc": "الكرتونة · GTIN-13",
+      "rc.fh": "كن موزعاً لنا / اطلب عينات",
+      "rc.fp": "أخبرنا عن شركتك، ونرد عليك خلال يوم عمل واحد.",
+      "rc.f": {"company":"اسم الشركة","country":"الدولة","person":"الشخص المسؤول","phone":"الهاتف / واتساب","email":"البريد الإلكتروني","flavours":"النكهات المطلوبة","message":"الرسالة","send":"إرسال الطلب","sending":"جارٍ الإرسال…","ok":"شكراً لك. تم إرسال طلبك وسنتواصل معك قريباً.","err":"تعذّر الإرسال. سيُفتح تطبيق البريد لديك والطلب مكتوب فيه.","req":"مطلوب"},
+      "rc.or": "أو تواصل معنا مباشرة",
+      "rc.cat": "الكتالوج (PDF)",
+      "ft.dist": "للموزعين"
     }
   };
   // Arabic accent lines shown next to the English text (English page only)
@@ -514,7 +606,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   let cur = 'en';
   const t = k => (L[cur][k] !== undefined ? L[cur][k] : L.en[k]);
-  window.ZT = t;
+  window.ZT = t; window.ZL = L; window.ZFLV = { keys: FLAV_KEYS, col: FLV_COL };
 
   function render() {
     const en = cur === 'en', I = window.ZICONS || {}, ic = k => `<div class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || ''}</svg></div>`;
